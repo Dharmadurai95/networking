@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking Zero to Engineer</title>
+<meta name="claude:search" content="A self-paced networking course for developers, from zero knowledge to network-engineer foundations, laid out as a metro map of 13 modules. Each module has diagrams, real-world web use cases, hands-on labs run in the macOS Terminal and self-check questions. Includes a subnet calculator, flashcards, a command cheat sheet and a progress tracker, like a CCNA or Network+ primer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday learning, confident and clear, like a transit authority guide
+   IDEA a metro map: the course is a line with 13 stations; a packet rides it
+   PICTURE the route map itself, stations filling in as modules are finished
+   COLOUR white / night #0e1116, black ink, line colours red, blue, amber, green
+   TYPE Figtree 800 for display, Figtree for text, JetBrains Mono for commands
+   LAYOUT title and progress above a full-width map; stacked vertical map on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mute:light-dark(#555b66,#a3abb8);--line:light-dark(#d9dce1,#2a313c);--panel:light-dark(#f4f5f7,#161b23);--code:light-dark(#0f1218,#05070a);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--bluet:light-dark(#0a4fd8,#6b9dff);--redt:light-dark(#c41d17,#ff6b65);--greent:light-dark(#007a44,#3fd18c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}a{color:var(--bluet)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px}code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{border-color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+</style>
+<nav class="nav scroll" aria-label="Sections">
+<a href="#start">Start here</a><a href="#setup">Set up your Mac</a><a href="#journey">The big picture</a><a href="#m1">Modules</a><a href="#subnet">Subnet calculator</a><a href="#remember">Remember it</a><a href="#cards">Flashcards</a><a href="#cheat">Cheat sheet</a><a href="#books">Resources</a>
+</nav>
+
+<style>
+.hero{border-bottom:6px solid var(--ink)}
+.hero h1{font-size:clamp(34px,5.2vw,56px);max-width:16ch}
+.htop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:22px}
+.lede{font-size:18px;color:var(--mute);margin:14px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.facts div{border-top:3px solid var(--ink);padding-top:8px}
+.facts b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1}
+.facts span{font-size:14px;color:var(--mute)}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:600;font-size:15px}
+.bar{flex:1;height:10px;background:var(--panel);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--blue),var(--amber),var(--green));transition:width .4s}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#map{height:300px;color:var(--ink)}#map a{color:var(--ink)}
+#map svg text{font:600 14px Figtree,system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#map a:focus-visible circle.st{stroke-width:6px}
+.ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;margin-top:6px}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:26px;height:6px;border-radius:3px}
+@media(max-width:760px){.htop{grid-template-columns:1fr}}
+</style>
+<header class="band hero" id="start">
+<div class="wrap">
+<div class="htop">
+<div>
+<h1>Networking, from zero to engineer</h1>
+<p class="lede">A course for developers who know nothing about networks yet. Each station is one module. Each one explains a concept, draws it, shows where you meet it in real web work, and gives you a lab to run on your Mac.</p>
+</div>
+<div>
+<div class="facts">
+<div><b>13</b><span>modules</span></div>
+<div><b>~13 wks</b><span>at 5–7 hours a week</span></div>
+<div><b>50+</b><span>Terminal labs on macOS</span></div>
+</div>
+<div class="prog"><span id="progtxt">0 of 13 stations</span><div class="bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0"><i id="progbar"></i></div></div>
+</div>
+</div>
+<div class="fig" id="map" role="img" aria-label="Course route map with 13 stations across four lines: foundations, crossing networks, how apps talk, and secure, fast and professional"></div>
+<div class="legend">
+<span><i style="background:var(--red)"></i>Red line · Foundations</span>
+<span><i style="background:var(--blue)"></i>Blue line · Getting across networks</span>
+<span><i style="background:var(--amber)"></i>Amber line · How apps talk</span>
+<span><i style="background:var(--green)"></i>Green line · Secure, fast, professional</span>
+</div>
+</div>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.panel h3{margin-top:0}
+.cmd{position:relative;background:var(--code);color:#e8ecf2;border-radius:10px;padding:14px 16px;margin:8px 0 14px;line-height:1.55}
+.cmd .c{color:#8b95a7}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Figtree,sans-serif;background:#2a313c;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:hover{background:#3a4352}.copy:focus-visible{outline:2px solid #fff}
+.week{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:15px}
+.week dt{font-weight:800;white-space:nowrap}.week dd{margin:0;color:var(--mute)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="setup">
+<div class="wrap two">
+<div>
+<h2>Set up your Mac (week 1, about 1 hour)</h2>
+<p>Everything in this course runs in <b>Terminal</b> (press <kbd>⌘ Space</kbd>, type Terminal). Many tools are already on your Mac: <code>ping</code>, <code>traceroute</code>, <code>dig</code>, <code>curl</code>, <code>nc</code>, <code>tcpdump</code>, <code>openssl</code>, <code>networkQuality</code>. Install the rest with Homebrew.</p>
+<pre class="cmd"><span class="c"># 1. Install Homebrew (the Mac package manager), from brew.sh</span>
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+<span class="c"># 2. Install the networking toolkit</span>
+brew install mtr nmap iperf3 wget
+brew install --cask wireshark
+
+<span class="c"># 3. Find which interface is your Wi-Fi (usually en0)</span>
+networksetup -listallhardwareports</pre>
+<p>Labs below assume Wi-Fi is <code>en0</code>. If step 3 shows a different device next to "Wi-Fi", use that name instead. Commands starting with <code>sudo</code> ask for your Mac password; nothing is shown while you type it.</p>
+<p><b>Ground rule:</b> only scan and capture on networks and machines you own or have permission to test. Scanning other people's networks can break rules at work, at college or in law.</p>
+</div>
+<div class="panel">
+<h3>Your 13-week schedule</h3>
+<dl class="week">
+<dt>Week 1</dt><dd>Setup + Module 1: what a network is</dd>
+<dt>Week 2</dt><dd>Module 2: layers, packets, Wireshark</dd>
+<dt>Week 3</dt><dd>Module 3: Ethernet, Wi-Fi, MAC, ARP</dd>
+<dt>Week 4</dt><dd>Module 4: IP addresses and subnetting (practise a lot)</dd>
+<dt>Week 5</dt><dd>Module 5: routing and traceroute</dd>
+<dt>Week 6</dt><dd>Module 6: NAT, DHCP, your home router</dd>
+<dt>Week 7</dt><dd>Module 7: TCP, UDP, ports, sockets</dd>
+<dt>Week 8</dt><dd>Module 8: DNS</dd>
+<dt>Week 9</dt><dd>Module 9: HTTP, from URL to page</dd>
+<dt>Week 10</dt><dd>Module 10: TLS, HTTPS, firewalls, VPN, SSH</dd>
+<dt>Week 11</dt><dd>Module 11: latency, CDNs, load balancers</dd>
+<dt>Week 12</dt><dd>Module 12: troubleshooting, Docker, cloud VPCs</dd>
+<dt>Week 13+</dt><dd>Module 13: the network engineer track</dd>
+</dl>
+<p style="margin:14px 0 0;font-size:15px">Each week: about 2 hours reading, 3 hours of labs, 1 hour of flashcards and redrawing diagrams from memory.</p>
+</div>
+</div>
+</section>
+
+<style>
+.dark{background:var(--code);color:#eef0f3}
+.dark p,.dark figcaption{color:#c4cad4}
+figure{margin:18px 0}figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+.dg{overflow-x:auto}.dg svg{display:block;width:100%;min-width:640px;height:auto}
+.d text{font:13px Figtree,system-ui,sans-serif;fill:currentColor}
+.d .t{font-weight:800;font-size:14px}.d .s{font-size:12px;opacity:.75}
+.d .bx{fill:var(--panel);stroke:currentColor;stroke-width:1.5}
+.d .ln{stroke:currentColor;stroke-width:1.6;fill:none}
+.d .dash{stroke-dasharray:5 4}
+.dark .d .bx{fill:#161b23}
+</style>
+<section class="band dark" id="journey">
+<div class="wrap">
+<h2>The big picture: what happens when you open a website</h2>
+<p>This one drawing is the spine of the course. Every module explains one part of it. Redraw it from memory every week; by week 13 you should be able to talk through each arrow for ten minutes.</p>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 1000 330" role="img" aria-label="A request leaves the laptop over Wi-Fi, passes the home router which does NAT, goes through the ISP and internet routers, asks DNS for the address, then reaches a CDN edge and the origin server">
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="20" y="130" width="130" height="80" rx="10"/><text class="t" x="85" y="163" text-anchor="middle">Your Mac</text><text class="s" x="85" y="183" text-anchor="middle">192.168.1.37</text>
+<rect class="bx" x="220" y="130" width="140" height="80" rx="10"/><text class="t" x="290" y="163" text-anchor="middle">Home router</text><text class="s" x="290" y="183" text-anchor="middle">DHCP · NAT · Wi-Fi</text>
+<rect class="bx" x="430" y="130" width="130" height="80" rx="10"/><text class="t" x="495" y="163" text-anchor="middle">ISP</text><text class="s" x="495" y="183" text-anchor="middle">Jio · Airtel · ACT</text>
+<ellipse class="bx" cx="680" cy="170" rx="80" ry="52"/><text class="t" x="680" y="166" text-anchor="middle">Internet</text><text class="s" x="680" y="186" text-anchor="middle">routers · BGP</text>
+<rect class="bx" x="820" y="60" width="160" height="70" rx="10"/><text class="t" x="900" y="90" text-anchor="middle">DNS resolver</text><text class="s" x="900" y="110" text-anchor="middle">name → IP</text>
+<rect class="bx" x="820" y="210" width="160" height="70" rx="10"/><text class="t" x="900" y="240" text-anchor="middle">CDN edge / server</text><text class="s" x="900" y="260" text-anchor="middle">TLS · HTTP</text>
+<line class="ln" x1="150" y1="170" x2="216" y2="170" marker-end="url(#a0)"/><text x="183" y="160" text-anchor="middle">Wi-Fi</text>
+<line class="ln" x1="360" y1="170" x2="426" y2="170" marker-end="url(#a0)"/><text x="393" y="160" text-anchor="middle">fibre</text>
+<line class="ln" x1="560" y1="170" x2="596" y2="170" marker-end="url(#a0)"/>
+<line class="ln" x1="740" y1="136" x2="816" y2="100" marker-end="url(#a0)"/><text x="770" y="104" text-anchor="middle">1. where is it?</text>
+<line class="ln" x1="740" y1="204" x2="816" y2="240" marker-end="url(#a0)"/><text x="770" y="250" text-anchor="middle">2. connect</text>
+<text x="85" y="240" text-anchor="middle" style="fill:var(--amber)">M7–9 · M11</text>
+<text x="290" y="240" text-anchor="middle" style="fill:var(--amber)">M3 · M6</text>
+<text x="495" y="240" text-anchor="middle" style="fill:var(--amber)">M4 · M5</text>
+<text x="680" y="246" text-anchor="middle" style="fill:var(--amber)">M5 · M13</text>
+<text x="900" y="44" text-anchor="middle" style="fill:var(--amber)">M8</text>
+<text x="900" y="304" text-anchor="middle" style="fill:var(--amber)">M9 · M10 · M11</text>
+</svg></div>
+<figcaption>Typing a URL sets off this chain: find the IP address (DNS), reach it hop by hop (routing), open a reliable connection (TCP), secure it (TLS), then talk HTTP. The amber labels show which module covers each part.</figcaption>
+</figure>
+</div>
+</section>
+
+<style>
+.mod{border-top:1px solid var(--line)}
+.mhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.dot{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 24px Figtree,sans-serif;border:7px solid var(--c);background:var(--bg)}
+.meta{font-size:15px;color:var(--mute);margin-top:6px}
+.why{border-left:6px solid var(--c);padding:6px 0 6px 16px;margin:0 0 18px;font-size:17px;max-width:75ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 44px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin:8px 0 6px}
+.terms div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.terms b{display:block}
+ul.use{padding-left:20px;margin:6px 0 10px}ul.use li{margin-bottom:6px}
+.lab{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:6px 20px 12px;margin-top:22px}
+.lab h3{margin-top:14px}
+.lab ol{padding-left:20px;margin:6px 0}.lab li{margin:6px 0 2px}
+details.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+details.q summary{cursor:pointer;font-weight:600;min-height:24px}
+details.q p{margin:10px 0 2px}
+.done{display:flex;align-items:center;gap:12px;margin-top:20px;font-weight:700;cursor:pointer;width:max-content;max-width:100%;padding:10px 16px;border:2px solid var(--c);border-radius:999px;min-height:44px}
+.done input{width:22px;height:22px;accent-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;border-bottom:2px solid var(--ink)}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:700}.dot{width:52px;height:52px;font-size:20px;border-width:6px}}
+</style>
+
+<!-- MODULE 1 -->
+<section class="band mod" id="m1" style="--c:var(--red)">
+<div class="wrap">
+<div class="mhead"><div class="dot">1</div><div><h2>What a network is</h2><div class="meta">Red line · Week 1 · Foundations</div></div></div>
+<p class="why">Every fetch() you write sends data to another computer. A network is just computers agreeing on how to pass messages. Knowing the parts turns "it doesn't load" into a question you can answer.</p>
+<div class="cols">
+<div>
+<p>A <b>network</b> is two or more devices connected so they can exchange data. Each device is a <b>host</b> (laptop, phone, server, smart TV). Hosts connect through <b>links</b> (copper cable, fibre, radio waves for Wi-Fi and 5G) and meet at boxes that forward data: <b>switches</b> inside one network and <b>routers</b> between networks.</p>
+<p>Networks come in sizes. A <b>LAN</b> (local area network) is your home or office. A <b>WAN</b> (wide area network) links distant sites. <b>The Internet</b> is a network of networks: tens of thousands of independently run networks (your ISP, Google, Cloudflare, universities) that agree to carry each other's traffic.</p>
+<p>Data doesn't travel as one long stream. It is cut into small chunks called <b>packets</b>, typically up to about 1,500 bytes each. Each packet carries a source and destination address, like a postcard. That lets millions of conversations share the same wires.</p>
+<p>Most of what you build follows the <b>client–server</b> model: a client (your browser) asks, a server answers. Some apps are <b>peer-to-peer</b> (video calls via WebRTC, BitTorrent), where hosts talk directly.</p>
+<div class="terms">
+<div><b>Bandwidth</b>How much data per second a link can carry (Mbps).</div>
+<div><b>Latency</b>How long one trip takes (ms). Often matters more than bandwidth for web pages.</div>
+<div><b>Protocol</b>An agreed set of rules for a conversation: HTTP, TCP, IP, DNS.</div>
+<div><b>Interface</b>A host's connection point to a network: <code>en0</code> Wi-Fi, <code>lo0</code> loopback.</div>
+</div>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 330" role="img" aria-label="A home LAN: laptop, phone and TV connect by Wi-Fi to a router, which links the LAN to the Internet">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="10" width="330" height="310" rx="14" fill="none" stroke="var(--red)" stroke-width="2" class="dash"/><text x="24" y="34" class="t" style="fill:var(--redt)">LAN · your home</text>
+<rect class="bx" x="30" y="60" width="110" height="50" rx="8"/><text x="85" y="90" text-anchor="middle">Laptop</text>
+<rect class="bx" x="30" y="140" width="110" height="50" rx="8"/><text x="85" y="170" text-anchor="middle">Phone</text>
+<rect class="bx" x="30" y="220" width="110" height="50" rx="8"/><text x="85" y="250" text-anchor="middle">Smart TV</text>
+<rect class="bx" x="210" y="130" width="110" height="70" rx="8"/><text class="t" x="265" y="162" text-anchor="middle">Router</text><text class="s" x="265" y="182" text-anchor="middle">+ switch + Wi-Fi</text>
+<line class="ln dash" x1="140" y1="85" x2="208" y2="150"/><line class="ln dash" x1="140" y1="165" x2="208" y2="165"/><line class="ln dash" x1="140" y1="245" x2="208" y2="180"/>
+<text class="s" x="168" y="215">Wi-Fi</text>
+<ellipse class="bx" cx="440" cy="165" rx="70" ry="48"/><text class="t" x="440" y="170" text-anchor="middle">Internet</text>
+<line class="ln" x1="320" y1="165" x2="366" y2="165" marker-end="url(#a1)" marker-start="url(#a1)"/><text class="s" x="345" y="152" text-anchor="middle">WAN</text>
+</svg></div>
+<figcaption>Your home is a LAN. The box from your ISP is really three devices in one: a router, a small switch and a Wi-Fi access point.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>An API call from your React app to <code>api.example.com</code> is a client asking a server across the Internet.</li>
+<li><code>localhost:3000</code> in your dev server is a network conversation that never leaves your Mac (the loopback interface).</li>
+<li>A site that is fast on office Wi-Fi but slow on mobile data is a latency problem, not a code problem.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: meet your own network</h3>
+<ol>
+<li>List your network interfaces. Look for <code>en0</code> (Wi-Fi), <code>lo0</code> (loopback, 127.0.0.1) and <code>status: active</code>.
+<pre class="cmd">ifconfig | grep -E "^[a-z]|inet |status"</pre></li>
+<li>Get a friendly summary of your Wi-Fi settings: your IP address, subnet mask and router.
+<pre class="cmd">networksetup -getinfo Wi-Fi</pre></li>
+<li>Measure your connection the way Apple does. Note the upload, download and "responsiveness" figures.
+<pre class="cmd">networkQuality</pre></li>
+<li>Prove localhost is a real network: start a server, then open <code>http://localhost:8000</code> in your browser.
+<pre class="cmd">python3 -m http.server 8000   <span class="c"># Ctrl+C to stop</span></pre></li>
+<li>Also open <b>System Settings → Wi-Fi → Details</b> (next to your network) and find the same IP and router you saw in Terminal.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>What is the difference between a switch and a router?</summary><p>A switch connects devices inside one network (a LAN). A router connects different networks together and decides where packets go next, for example from your home LAN to your ISP.</p></details>
+<details class="q"><summary>Your page loads 2 MB on a 100 Mbps line but still takes 3 seconds. Is bandwidth the likely cause?</summary><p>No. 2 MB takes about 0.16 s at 100 Mbps. The delay is almost certainly latency: many round trips for DNS, TCP, TLS and dozens of separate requests. Module 11 covers this.</p></details>
+<label class="done"><input type="checkbox" data-m="1"> I finished Module 1</label>
+</div>
+</section>
+
+<!-- MODULE 2 -->
+<section class="band mod" id="m2" style="--c:var(--red)">
+<div class="wrap">
+<div class="mhead"><div class="dot">2</div><div><h2>Layers and packets</h2><div class="meta">Red line · Week 2 · Foundations</div></div></div>
+<p class="why">Layers are the mental model network engineers use for everything. When something breaks, they ask "which layer?" first. You will too.</p>
+<div class="cols">
+<div>
+<p>Networking is split into <b>layers</b>. Each layer solves one problem and relies on the layer below. Your browser doesn't care whether you're on Wi-Fi or fibre; IP doesn't care whether it carries a web page or a video call.</p>
+<p>There are two models. The <b>OSI model</b> has 7 layers and is the vocabulary everyone uses ("that's a layer-7 load balancer"). The <b>TCP/IP model</b> has 4 layers and is what actually runs the Internet.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>OSI layer</th><th>TCP/IP</th><th>Job</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>7 Application</td><td>Application</td><td>What the app says</td><td>HTTP, DNS, SSH, WebSocket</td></tr>
+<tr><td>6 Presentation</td><td>Application</td><td>Encoding, encryption</td><td>TLS, JSON, gzip</td></tr>
+<tr><td>5 Session</td><td>Application</td><td>Keeping conversations</td><td>Sessions, TLS resume</td></tr>
+<tr><td>4 Transport</td><td>Transport</td><td>Process to process, ports</td><td>TCP, UDP, QUIC</td></tr>
+<tr><td>3 Network</td><td>Internet</td><td>Host to host across networks</td><td>IP, ICMP, routers</td></tr>
+<tr><td>2 Data link</td><td>Link</td><td>Hop to hop on one network</td><td>Ethernet, Wi-Fi, MAC, switches</td></tr>
+<tr><td>1 Physical</td><td>Link</td><td>Bits as signals</td><td>Cables, radio, fibre light</td></tr>
+</tbody></table></div>
+<p>A memory trick, top to bottom: <b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing.</p>
+<p><b>Encapsulation</b> is how layers cooperate. On the way out, each layer wraps the data from above in its own header, like envelopes inside envelopes. On the way in, each layer removes its header and passes the rest up. The data unit has a different name at each layer: <b>segment</b> (TCP), <b>packet</b> (IP), <b>frame</b> (Ethernet).</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 300" role="img" aria-label="Encapsulation: HTTP data gets a TCP header, then an IP header, then an Ethernet header and trailer">
+<text class="t" x="0" y="40">Application</text><rect x="300" y="20" width="210" height="32" rx="4" fill="var(--amber)"/><text x="405" y="41" text-anchor="middle" style="fill:#111">GET /index.html</text>
+<text class="t" x="0" y="100">Transport · segment</text><rect x="230" y="80" width="70" height="32" rx="4" fill="var(--green)"/><text x="265" y="101" text-anchor="middle" style="fill:#fff">TCP</text><rect x="300" y="80" width="210" height="32" rx="4" fill="var(--amber)" opacity=".55"/><text x="405" y="101" text-anchor="middle">data</text>
+<text class="t" x="0" y="160">Network · packet</text><rect x="160" y="140" width="70" height="32" rx="4" fill="var(--blue)"/><text x="195" y="161" text-anchor="middle" style="fill:#fff">IP</text><rect x="230" y="140" width="280" height="32" rx="4" fill="var(--green)" opacity=".45"/><text x="370" y="161" text-anchor="middle">TCP + data</text>
+<text class="t" x="0" y="220">Link · frame</text><rect x="90" y="200" width="70" height="32" rx="4" fill="var(--red)"/><text x="125" y="221" text-anchor="middle" style="fill:#fff">Eth</text><rect x="160" y="200" width="300" height="32" rx="4" fill="var(--blue)" opacity=".4"/><text x="310" y="221" text-anchor="middle">IP + TCP + data</text><rect x="460" y="200" width="50" height="32" rx="4" fill="var(--red)"/><text x="485" y="221" text-anchor="middle" style="fill:#fff">FCS</text>
+<text class="s" x="90" y="262">Eth: MAC addresses</text><text class="s" x="90" y="280">IP: IP addresses · TCP: ports · FCS: error check</text>
+</svg></div>
+<figcaption>Each layer adds its own header. A switch reads only the Ethernet header, a router reads the IP header, and your server reads all of it.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>"Layer 7" vs "layer 4" load balancers on AWS (ALB vs NLB) differ in whether they can read your HTTP paths and headers.</li>
+<li>CORS errors are layer 7 (browser rules on HTTP). "Connection refused" is layer 4. "No route to host" is layer 3.</li>
+<li>Chrome DevTools only shows layer 7. Wireshark shows every layer.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: see the envelopes with Wireshark</h3>
+<ol>
+<li>Open Wireshark, double-click <b>Wi-Fi: en0</b> to start capturing. (If it asks to install "ChmodBPF", allow it: that's what lets it read packets.)</li>
+<li>In the filter bar type <code>http</code> and press Enter. Then in Terminal fetch a plain-HTTP site:
+<pre class="cmd">curl http://neverssl.com</pre></li>
+<li>Click the <b>GET /</b> packet. The middle pane lists the layers top to bottom: Frame, Ethernet II, Internet Protocol, Transmission Control Protocol, Hypertext Transfer Protocol. Expand each one. Find the MAC addresses, the IP addresses and the port numbers.</li>
+<li>Right-click the packet → <b>Follow → TCP Stream</b> to see the whole request and response as text.</li>
+<li>Try the same with the filter <code>tls</code> while visiting an HTTPS site. You'll see the layers, but the application data is unreadable. That's encryption working.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>Which layer does a router work at, and which header does it read?</summary><p>Layer 3 (network). It reads the IP header, mainly the destination IP address, to choose the next hop.</p></details>
+<details class="q"><summary>Why can a switch forward an HTTPS packet even though it's encrypted?</summary><p>A switch reads only the layer-2 Ethernet header (MAC addresses), which is never encrypted by TLS. TLS encrypts the application data deep inside.</p></details>
+<label class="done"><input type="checkbox" data-m="2"> I finished Module 2</label>
+</div>
+</section>
+
+<!-- MODULE 3 -->
+<section class="band mod" id="m3" style="--c:var(--red)">
+<div class="wrap">
+<div class="mhead"><div class="dot">3</div><div><h2>Ethernet, Wi-Fi and MAC addresses</h2><div class="meta">Red line · Week 3 · Layers 1 and 2</div></div></div>
+<p class="why">This is how data crosses the last few metres: your Mac to the router. Bad Wi-Fi is the cause of a surprising share of "the app is slow" reports.</p>
+<div class="cols">
+<div>
+<p>Every network interface has a <b>MAC address</b>: 48 bits written as six hex pairs, like <code>a4:83:e7:2b:10:9c</code>. It identifies a device on the <i>local</i> network only. MAC addresses never leave your LAN; at each router hop the frame is rebuilt with new ones.</p>
+<p><b>Ethernet</b> is the wired standard; <b>Wi-Fi</b> (IEEE 802.11) is the wireless one. Both carry frames with source and destination MACs. A <b>switch</b> learns which MAC lives on which port by watching traffic, keeps a <b>MAC address table</b>, and sends each frame only out the right port. A frame sent to <code>ff:ff:ff:ff:ff:ff</code> is a <b>broadcast</b>: everyone on the LAN gets it.</p>
+<p><b>ARP</b> (Address Resolution Protocol) connects layer 3 to layer 2. Your Mac knows the router's IP (192.168.1.1) but needs its MAC to build a frame, so it broadcasts "who has 192.168.1.1?" and the router answers with its MAC. The answer is cached in the <b>ARP table</b>. IPv6 does the same job with <b>NDP</b>.</p>
+<p><b>Wi-Fi details that matter:</b> the 2.4 GHz band reaches further but is crowded and slower; 5 GHz and 6 GHz (Wi-Fi 6E/7) are faster but weaker through walls. Signal strength is measured in <b>RSSI</b> (dBm): −50 is excellent, −70 is weak, −80 is unusable. Noise and channel overlap with neighbours matter too.</p>
+<p><b>VLANs</b> split one physical switch into several separate virtual LANs (for example staff, guests and cameras). You'll go deeper in Module 13.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 340" role="img" aria-label="ARP: the Mac broadcasts who has 192.168.1.1 to all hosts through the switch; only the router replies with its MAC">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="200" y="140" width="120" height="56" rx="8"/><text class="t" x="260" y="166" text-anchor="middle">Switch</text><text class="s" x="260" y="184" text-anchor="middle">MAC table</text>
+<rect class="bx" x="20" y="30" width="140" height="56" rx="8"/><text class="t" x="90" y="54" text-anchor="middle">Your Mac</text><text class="s" x="90" y="72" text-anchor="middle">.37 · a4:83:…</text>
+<rect class="bx" x="360" y="30" width="140" height="56" rx="8"/><text class="t" x="430" y="54" text-anchor="middle">Router</text><text class="s" x="430" y="72" text-anchor="middle">.1 · 3c:84:…</text>
+<rect class="bx" x="20" y="250" width="140" height="56" rx="8"/><text class="t" x="90" y="274" text-anchor="middle">Printer</text><text class="s" x="90" y="292" text-anchor="middle">.20 · ignores</text>
+<rect class="bx" x="360" y="250" width="140" height="56" rx="8"/><text class="t" x="430" y="274" text-anchor="middle">Phone</text><text class="s" x="430" y="292" text-anchor="middle">.42 · ignores</text>
+<line class="ln" x1="140" y1="86" x2="210" y2="138" marker-end="url(#a3)" style="stroke:var(--red)"/>
+<line class="ln dash" x1="230" y1="196" x2="150" y2="250" marker-end="url(#a3)" style="stroke:var(--red)"/>
+<line class="ln dash" x1="290" y1="196" x2="370" y2="250" marker-end="url(#a3)" style="stroke:var(--red)"/>
+<line class="ln dash" x1="310" y1="140" x2="380" y2="88" marker-end="url(#a3)" style="stroke:var(--red)"/>
+<path class="ln" d="M430 86 C430 120 320 112 300 136" marker-end="url(#a3)" style="stroke:var(--blue)"/>
+<text x="30" y="120" style="fill:var(--redt)">1. Who has .1? (broadcast)</text>
+<text x="330" y="125" style="fill:var(--bluet)">2. .1 is 3c:84:…</text>
+</svg></div>
+<figcaption>ARP in two steps: a broadcast question reaches everyone, and only the owner of the IP replies, directly.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Video calls stutter on weak 2.4 GHz Wi-Fi while speed tests look fine: packet loss and jitter, not bandwidth.</li>
+<li>macOS and iOS use a <b>private Wi-Fi address</b> (a random MAC per network) so shops can't track you. That also breaks "block device by MAC" rules on routers.</li>
+<li>Office guest Wi-Fi often sits on a separate VLAN, which is why you can't reach a colleague's dev server from it.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: MACs, ARP and your Wi-Fi radio</h3>
+<ol>
+<li>Your Wi-Fi MAC address (look at the <code>ether</code> line):
+<pre class="cmd">ifconfig en0 | grep ether</pre></li>
+<li>Your ARP table: every LAN device your Mac has talked to recently, with its MAC.
+<pre class="cmd">arp -a</pre></li>
+<li>Watch ARP happen. Clear the router's entry, then ping it and look again.
+<pre class="cmd">sudo arp -d -a        <span class="c"># clears the cache</span>
+ping -c 2 $(ipconfig getoption en0 router)
+arp -a</pre></li>
+<li>Read your Wi-Fi radio: band, channel, RSSI, noise and transmit rate.
+<pre class="cmd">sudo wdutil info | grep -E "RSSI|Noise|Channel|Tx Rate|PHY Mode|Security"</pre>
+Shortcut: hold <kbd>Option</kbd> and click the Wi-Fi icon in the menu bar for the same details.</li>
+<li>Walk to another room and run step 4 again. Watch RSSI drop and Tx Rate fall with it.</li>
+<li>In Wireshark, filter <code>arp</code> during step 3 to see the "Who has…" broadcast and the reply.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>A packet goes from Mumbai to a server in Virginia. Does the destination MAC address stay the same?</summary><p>No. MAC addresses only mean something on one link. Every router strips the frame and builds a new one with new source and destination MACs. The IP addresses stay the same end to end (unless NAT changes them, Module 6).</p></details>
+<details class="q"><summary>RSSI is −78 dBm. What will the user notice?</summary><p>Slow, unreliable Wi-Fi: low data rates, retries and dropped video calls. Moving closer to the router, switching to 5 GHz near it, or adding a mesh node fixes it.</p></details>
+<label class="done"><input type="checkbox" data-m="3"> I finished Module 3</label>
+</div>
+</section>
+
+<!-- MODULE 4 -->
+<section class="band mod" id="m4" style="--c:var(--blue)">
+<div class="wrap">
+<div class="mhead"><div class="dot">4</div><div><h2>IP addresses and subnets</h2><div class="meta">Blue line · Week 4 · Layer 3</div></div></div>
+<p class="why">IP addresses are how every machine on the Internet is found. Subnetting is the skill that separates people who use networks from people who design them. Spend extra time here.</p>
+<div class="cols">
+<div>
+<p>An <b>IPv4 address</b> is 32 bits, written as four numbers from 0 to 255: <code>192.168.1.37</code>. Each number is one <b>octet</b> (8 bits). In binary, 192 is <code>11000000</code>.</p>
+<p>Every address has two parts: a <b>network part</b> (which network) and a <b>host part</b> (which device on it). The <b>subnet mask</b> says where the split is. <code>255.255.255.0</code> means the first 24 bits are network. The short way to write this is <b>CIDR</b>: <code>192.168.1.37/24</code>.</p>
+<p>In any subnet, the first address is the <b>network address</b> and the last is the <b>broadcast address</b>; neither can be given to a device. So a /24 has 2<sup>8</sup> = 256 addresses and 254 usable hosts. Each extra bit of mask halves the size: /25 = 126 hosts, /26 = 62, /30 = 2.</p>
+<p>Your Mac decides what to do with every packet using this rule: <b>is the destination in my subnet?</b> If yes, send directly (using ARP). If no, send it to the <b>default gateway</b> (your router).</p>
+<h3>Special ranges to know by heart</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Range</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></td><td>Private (RFC 1918): home, office, cloud VPCs. Not routed on the Internet.</td></tr>
+<tr><td><code>127.0.0.0/8</code></td><td>Loopback. <code>127.0.0.1</code> is localhost.</td></tr>
+<tr><td><code>169.254.0.0/16</code></td><td>Link-local. Seeing this means DHCP failed.</td></tr>
+<tr><td><code>100.64.0.0/10</code></td><td>Carrier-grade NAT, used by many mobile ISPs.</td></tr>
+<tr><td><code>0.0.0.0</code></td><td>"Any address" when a server listens; "no address" otherwise.</td></tr>
+</tbody></table></div>
+<p><b>IPv6</b> exists because 4.3 billion IPv4 addresses ran out. It uses 128 bits written in hex, like <code>2401:4900:1c2a:8f00::1</code> (<code>::</code> squashes a run of zeros). Home networks get a /64 or larger, so every device can have a public address. <code>::1</code> is localhost. Addresses starting <code>fe80::</code> are link-local.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 250" role="img" aria-label="192.168.1.37/24 split into 24 network bits and 8 host bits">
+<text class="t" x="0" y="26">192.168.1.37 / 24</text>
+<rect x="0" y="44" width="372" height="44" rx="6" fill="var(--blue)"/><text x="186" y="71" text-anchor="middle" style="fill:#fff;font-weight:800">192 . 168 . 1  — network (24 bits)</text>
+<rect x="378" y="44" width="142" height="44" rx="6" fill="var(--amber)"/><text x="449" y="71" text-anchor="middle" style="fill:#111;font-weight:800">37 — host</text>
+<text class="s" x="0" y="116">Mask 255.255.255.0 = 11111111.11111111.11111111.00000000</text>
+<text x="0" y="152">Network address  192.168.1.0</text>
+<text x="0" y="176">Usable hosts       192.168.1.1 – 192.168.1.254</text>
+<text x="0" y="200">Broadcast           192.168.1.255</text>
+<text x="0" y="230" style="fill:var(--bluet)">Same first 24 bits? Talk directly. Different? Send to the gateway.</text>
+</svg></div>
+<figcaption>The mask draws a line through the address. Everything left of it must match for two hosts to be on the same subnet.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Testing your site on your phone: run the dev server on <code>0.0.0.0</code> and open <code>http://192.168.1.37:5173</code> on the phone (Vite: <code>npm run dev -- --host</code>).</li>
+<li>Creating an AWS VPC asks for a CIDR like <code>10.0.0.0/16</code> and subnets like <code>10.0.1.0/24</code>. Overlapping ranges break VPN and peering later.</li>
+<li>Allow-listing your office IP on a database or Vercel/Cloudflare firewall uses CIDR ranges.</li>
+<li><code>localhost</code> resolving to <code>::1</code> (IPv6) while your server listens only on <code>127.0.0.1</code> is a classic Node 18+ "connection refused" bug.</li>
+</ul>
+<p>Practise with the <a href="#subnet">subnet calculator</a> further down until you can do a /26 in your head.</p>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: find every address your Mac uses</h3>
+<ol>
+<li>Your IPv4 address, subnet mask and router:
+<pre class="cmd">ipconfig getifaddr en0
+ipconfig getoption en0 subnet_mask
+ipconfig getoption en0 router</pre></li>
+<li>Your IPv6 addresses (if your ISP gives IPv6, you'll see a global one starting 2…):
+<pre class="cmd">ifconfig en0 | grep inet6</pre></li>
+<li>Your <b>public</b> IP, the one websites see. Compare it with step 1.
+<pre class="cmd">curl -4 https://ifconfig.me; echo
+curl -6 https://ifconfig.me; echo   <span class="c"># fails if you have no IPv6</span></pre></li>
+<li>Test the "same subnet?" rule. Ping your router (same subnet, replies fast) and a public IP (goes via the gateway):
+<pre class="cmd">ping -c 3 $(ipconfig getoption en0 router)
+ping -c 3 1.1.1.1</pre></li>
+<li>Find other devices on your own LAN (your network only):
+<pre class="cmd">nmap -sn 192.168.1.0/24    <span class="c"># use your own subnet from step 1</span></pre></li>
+<li>Do it by hand: write 192.168.10.77/26 in binary and work out the network, broadcast and host range on paper. Check with the calculator.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>How many usable hosts in a /27?</summary><p>32 − 27 = 5 host bits. 2<sup>5</sup> = 32 addresses, minus network and broadcast = 30 usable hosts.</p></details>
+<details class="q"><summary>Your Mac shows 169.254.12.4. What happened?</summary><p>It asked for an address with DHCP and got no answer, so it gave itself a link-local address. Check the Wi-Fi connection or restart the router (Module 6).</p></details>
+<details class="q"><summary>Are 10.0.1.20/24 and 10.0.2.20/24 on the same subnet?</summary><p>No. With /24 the first three octets must match: 10.0.1 vs 10.0.2. Traffic between them must go through a router.</p></details>
+<label class="done"><input type="checkbox" data-m="4"> I finished Module 4</label>
+</div>
+</section>
+
+<!-- SUBNET CALCULATOR -->
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 44px;align-items:start}
+.calc label{font-weight:700;display:block;margin-bottom:6px}
+.calc input[type=text]{width:100%;font:600 20px "JetBrains Mono",monospace;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.calc input:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:600 14px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.res div{border-top:3px solid var(--blue);padding-top:6px}
+.res span{display:block;font-size:13px;color:var(--mute)}
+.res b{font:600 17px "JetBrains Mono",monospace;white-space:nowrap}
+.bits{display:flex;flex-wrap:wrap;gap:3px 10px;margin:18px 0 6px;font:600 15px "JetBrains Mono",monospace}
+.bits span{display:inline-flex;gap:2px}.bits i{font-style:normal;width:16px;text-align:center;border-radius:3px;padding:2px 0}
+.bits i.n{background:var(--blue);color:#fff}.bits i.h{background:var(--amber);color:#111}
+.err{color:var(--redt);font-weight:700;min-height:1.6em}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+</style>
+<section class="band" id="subnet" style="background:var(--panel);border-block:1px solid var(--line)">
+<div class="wrap">
+<h2>Subnet calculator</h2>
+<p>Type any address with a CIDR prefix. Blue bits are network, amber bits are host. Practise until you can predict the answer before you press a preset.</p>
+<div class="calc">
+<div>
+<label for="cidr">IPv4 address / prefix</label>
+<input type="text" id="cidr" value="192.168.1.37/24" autocomplete="off" spellcheck="false" inputmode="decimal">
+<div class="err" id="cerr" aria-live="polite"></div>
+<div class="presets">
+<button class="btn" data-v="192.168.1.37/24">Home Wi-Fi</button>
+<button class="btn" data-v="10.20.5.140/22">Office floor</button>
+<button class="btn" data-v="10.0.1.0/24">AWS subnet</button>
+<button class="btn" data-v="192.168.10.77/26">Exam question</button>
+<button class="btn" data-v="203.0.113.9/30">Router link /30</button>
+</div>
+</div>
+<div>
+<div class="res" id="cres"></div>
+<div class="bits" id="cbits" aria-label="Address in binary"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- MODULE 5 -->
+<section class="band mod" id="m5" style="--c:var(--blue)">
+<div class="wrap">
+<div class="mhead"><div class="dot">5</div><div><h2>Routing: how packets find their way</h2><div class="meta">Blue line · Week 5 · Layer 3</div></div></div>
+<p class="why">Your packets cross 10 to 20 routers to reach a server. When a site is slow only from one country, or down for one ISP, routing is usually why.</p>
+<div class="cols">
+<div>
+<p>A <b>router</b> forwards packets between networks. It keeps a <b>routing table</b>: a list of destination networks and the <b>next hop</b> for each. For every packet it finds the <b>most specific match</b> (longest prefix) and sends it on. If nothing matches, it uses the <b>default route</b> <code>0.0.0.0/0</code>.</p>
+<p>No router knows the whole path. Each one only knows the next step, like asking for directions at every junction.</p>
+<p>Every IP packet has a <b>TTL</b> (time to live), usually starting at 64 on macOS. Each router subtracts 1; at zero the packet is dropped and the router sends back an <b>ICMP "time exceeded"</b> message. This stops packets looping forever, and it's exactly how <code>traceroute</code> works: it sends packets with TTL 1, 2, 3… and records who replies.</p>
+<p>Routes can be <b>static</b> (typed in by hand) or learned through <b>routing protocols</b>:</p>
+<ul class="use">
+<li><b>OSPF</b> runs inside one organisation. Routers share a map of links and compute shortest paths.</li>
+<li><b>BGP</b> runs between organisations. Each network is an <b>autonomous system</b> (AS) with a number, such as AS13335 (Cloudflare) or AS55836 (Reliance Jio). BGP is the Internet's postal agreement: who can reach which IP ranges, through whom.</li>
+</ul>
+<p><b>ICMP</b> is the Internet's error and diagnostic protocol. <code>ping</code> uses ICMP echo request and reply.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 260" role="img" aria-label="A packet passes three routers; TTL drops from 64 to 61; each router checks its routing table">
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="0" y="50" width="80" height="50" rx="8"/><text x="40" y="80" text-anchor="middle">Mac</text>
+<circle class="bx" cx="150" cy="75" r="28"/><text x="150" y="80" text-anchor="middle">R1</text>
+<circle class="bx" cx="260" cy="75" r="28"/><text x="260" y="80" text-anchor="middle">R2</text>
+<circle class="bx" cx="370" cy="75" r="28"/><text x="370" y="80" text-anchor="middle">R3</text>
+<rect class="bx" x="440" y="50" width="80" height="50" rx="8"/><text x="480" y="80" text-anchor="middle">Server</text>
+<line class="ln" x1="80" y1="75" x2="118" y2="75" marker-end="url(#a5)"/><line class="ln" x1="178" y1="75" x2="228" y2="75" marker-end="url(#a5)"/><line class="ln" x1="288" y1="75" x2="338" y2="75" marker-end="url(#a5)"/><line class="ln" x1="398" y1="75" x2="436" y2="75" marker-end="url(#a5)"/>
+<text class="s" x="100" y="30" text-anchor="middle">TTL 64</text><text class="s" x="205" y="30" text-anchor="middle">63</text><text class="s" x="313" y="30" text-anchor="middle">62</text><text class="s" x="418" y="30" text-anchor="middle">61</text>
+<rect x="150" y="135" width="370" height="112" rx="8" fill="none" stroke="var(--blue)" stroke-width="1.5"/>
+<text class="t" x="164" y="160" style="fill:var(--bluet)">R2 routing table</text>
+<text x="164" y="184">10.0.0.0/8         → R7</text>
+<text x="164" y="206">104.16.0.0/12     → R3   ← longest match</text>
+<text x="164" y="228">0.0.0.0/0           → R1 (default)</text>
+<line class="ln dash" x1="260" y1="103" x2="260" y2="133" style="stroke:var(--blue)"/>
+</svg></div>
+<figcaption>Each router picks the most specific matching route and passes the packet on. TTL drops by one at every hop.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Users on one ISP can't reach your API while others can: often a routing or peering problem between that ISP and your host.</li>
+<li>Big outages (Facebook in October 2021) have been caused by a BGP mistake that withdrew the routes to their own servers.</li>
+<li>Picking a server region near your users (Mumbai vs us-east-1) cuts the number of hops and the round-trip time.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: trace your packets across the world</h3>
+<ol>
+<li>Your Mac's own routing table. Find the <code>default</code> line: that's your gateway.
+<pre class="cmd">netstat -rn -f inet</pre></li>
+<li>Ask which route a specific destination will use:
+<pre class="cmd">route -n get 8.8.8.8</pre></li>
+<li>Trace the path to a nearby and a faraway site. Count hops and watch the times jump when the path crosses an ocean.
+<pre class="cmd">traceroute -n google.co.in
+traceroute -n bbc.co.uk</pre></li>
+<li>Live view with packet loss per hop (mtr combines ping and traceroute):
+<pre class="cmd">sudo mtr -n --report -c 20 github.com</pre></li>
+<li>Look up who owns an IP and its AS number:
+<pre class="cmd">whois -h whois.cymru.com " -v 1.1.1.1"</pre></li>
+<li>See TTL in action: set it to 3 and a router replies instead of the server.
+<pre class="cmd">ping -c 1 -m 3 8.8.8.8</pre></li>
+</ol>
+<p style="font-size:15px;color:var(--mute)">Rows of <code>* * *</code> in traceroute just mean that router doesn't answer probes. It's normal and not a fault, as long as later hops reply.</p>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>A router has routes for 10.0.0.0/8 and 10.1.2.0/24. Where does 10.1.2.9 go?</summary><p>Via the 10.1.2.0/24 route. Both match, but the router always picks the longest (most specific) prefix.</p></details>
+<details class="q"><summary>Why does traceroute need TTL?</summary><p>It sends packets with TTL 1, 2, 3… Each time the TTL hits zero, the router there drops the packet and sends back an ICMP "time exceeded" message, revealing its address and the round-trip time.</p></details>
+<label class="done"><input type="checkbox" data-m="5"> I finished Module 5</label>
+</div>
+</section>
+
+<!-- MODULE 6 -->
+<section class="band mod" id="m6" style="--c:var(--blue)">
+<div class="wrap">
+<div class="mhead"><div class="dot">6</div><div><h2>NAT, DHCP and your home router</h2><div class="meta">Blue line · Week 6 · The glue of every LAN</div></div></div>
+<p class="why">These explain why your laptop's IP isn't the one websites see, why you can't reach your dev server from outside, and why webhooks need tools like ngrok.</p>
+<div class="cols">
+<div>
+<p><b>DHCP</b> (Dynamic Host Configuration Protocol) hands out network settings automatically when you join a network. It's a four-step exchange, remembered as <b>DORA</b>: <b>D</b>iscover (client broadcasts "any DHCP server?"), <b>O</b>ffer (server proposes an IP), <b>R</b>equest (client accepts), <b>A</b>cknowledge (server confirms). You receive an IP, a subnet mask, a default gateway, DNS servers and a <b>lease time</b>, after which you must renew.</p>
+<p><b>NAT</b> (Network Address Translation) lets every device in your home share one public IP. When your Mac (192.168.1.37:52100) talks to a server, the router rewrites the source to its public IP and a port of its own (49.36.x.x:40001), and remembers the mapping in its <b>NAT table</b>. Replies come back to 40001 and get translated back to your Mac.</p>
+<p>A side effect: devices outside can't start a connection to you, because the router has no mapping for unsolicited traffic. That works like a basic firewall. To let traffic in you need <b>port forwarding</b> (a fixed rule on the router) or a tunnel service.</p>
+<p>Many mobile and some broadband ISPs in India add a second layer, <b>CGNAT</b>: your router's "public" IP is itself private (100.64.x.x), shared with many customers. Port forwarding then can't work at all.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 520 280" role="img" aria-label="NAT: private addresses inside are rewritten to one public IP with different ports by the router">
+<defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="0" y="30" width="140" height="44" rx="8"/><text x="70" y="57" text-anchor="middle">Mac .37:52100</text>
+<rect class="bx" x="0" y="100" width="140" height="44" rx="8"/><text x="70" y="127" text-anchor="middle">Phone .42:61733</text>
+<rect class="bx" x="190" y="55" width="130" height="70" rx="8"/><text class="t" x="255" y="85" text-anchor="middle">Router</text><text class="s" x="255" y="104" text-anchor="middle">49.36.12.8</text>
+<rect class="bx" x="390" y="65" width="130" height="50" rx="8"/><text x="455" y="94" text-anchor="middle">Server :443</text>
+<line class="ln" x1="140" y1="52" x2="186" y2="78" marker-end="url(#a6)"/><line class="ln" x1="140" y1="122" x2="186" y2="102" marker-end="url(#a6)"/>
+<line class="ln" x1="320" y1="90" x2="386" y2="90" marker-end="url(#a6)"/>
+<text class="t" x="0" y="185">NAT table</text>
+<line x1="0" y1="196" x2="520" y2="196" stroke="currentColor"/>
+<text class="s" x="0" y="216">Inside</text><text class="s" x="200" y="216">Outside (what servers see)</text>
+<text x="0" y="240">192.168.1.37:52100</text><text x="200" y="240">49.36.12.8:40001</text>
+<text x="0" y="264">192.168.1.42:61733</text><text x="200" y="264">49.36.12.8:40002</text>
+</svg></div>
+<figcaption>NAT gives every inside device the same public address, telling them apart by port.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Stripe or GitHub webhooks can't reach <code>localhost</code>. Tunnels like ngrok or Cloudflare Tunnel open an outbound connection and relay traffic back in through it.</li>
+<li>WebRTC video calls use <b>STUN</b> to discover your public IP and port, and fall back to a <b>TURN</b> relay when NAT blocks direct peer-to-peer paths.</li>
+<li>Rate limiting by IP can block a whole office or college, because hundreds of people share one NATed address.</li>
+<li>Cloud servers in a private subnet reach the Internet through a <b>NAT gateway</b>: same idea, at data-centre scale.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: watch DHCP and NAT on your Mac</h3>
+<ol>
+<li>See the full DHCP lease your router gave you: server, lease time, router, DNS servers.
+<pre class="cmd">ipconfig getpacket en0</pre></li>
+<li>Renew it and capture the DORA exchange. Start this capture in one Terminal window:
+<pre class="cmd">sudo tcpdump -i en0 -n port 67 or port 68</pre>
+then in a second window:
+<pre class="cmd">sudo ipconfig set en0 DHCP</pre>
+You'll see the request and the server's reply. (Renewals often skip straight to Request/Ack.)</li>
+<li>Compare your private and public IPs: proof of NAT.
+<pre class="cmd">ipconfig getifaddr en0; curl -s https://ifconfig.me; echo</pre></li>
+<li>Check for CGNAT: log into your router (open <code>http://</code> plus your router IP in a browser; the password is often on a sticker) and find its WAN IP. If it starts with 100.64–100.127, or doesn't match <code>ifconfig.me</code>, you're behind CGNAT.</li>
+<li>In the router admin page, find the list of DHCP clients. Match the devices to <code>arp -a</code> from Module 3.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>What four things does DHCP usually give your Mac?</summary><p>An IP address, a subnet mask, a default gateway (router) and DNS server addresses, plus a lease time.</p></details>
+<details class="q"><summary>A friend can't open http://49.36.12.8:3000 to see your dev server. Why?</summary><p>NAT: the router has no mapping for incoming traffic on port 3000, so it drops it. You'd need port forwarding (and no CGNAT), or more safely a tunnel like ngrok or Cloudflare Tunnel.</p></details>
+<label class="done"><input type="checkbox" data-m="6"> I finished Module 6</label>
+</div>
+</section>
+
+<!-- MODULE 7 -->
+<section class="band mod" id="m7" style="--c:var(--amber)">
+<div class="wrap">
+<div class="mhead"><div class="dot">7</div><div><h2>TCP, UDP and ports</h2><div class="meta">Amber line · Week 7 · Layer 4</div></div></div>
+<p class="why">IP gets a packet to the right machine. Ports get it to the right program. TCP makes it reliable. Every "EADDRINUSE", "ECONNREFUSED" and timeout you've seen lives here.</p>
+<div class="cols">
+<div>
+<p>A <b>port</b> is a 16-bit number (0 to 65535) that identifies a program on a host. Servers <b>listen</b> on well-known ports: 80 (HTTP), 443 (HTTPS), 22 (SSH), 53 (DNS), 5432 (Postgres). Clients use a random <b>ephemeral port</b> (49152 to 65535 on macOS). A connection is identified by five things: protocol, source IP, source port, destination IP, destination port.</p>
+<p><b>TCP</b> (Transmission Control Protocol) gives a reliable, ordered byte stream:</p>
+<ul class="use">
+<li><b>Three-way handshake</b> to open: SYN → SYN-ACK → ACK. This costs one full round trip before any data flows.</li>
+<li><b>Sequence numbers and ACKs</b>: lost segments are retransmitted; out-of-order ones are reordered.</li>
+<li><b>Flow control</b> (the receive window) stops a fast sender drowning a slow receiver.</li>
+<li><b>Congestion control</b> (slow start, CUBIC, BBR) ramps speed up gradually and backs off when packets are lost.</li>
+<li><b>Closing</b> with FIN/ACK, or abruptly with RST ("connection reset").</li>
+</ul>
+<p><b>UDP</b> (User Datagram Protocol) just sends datagrams: no handshake, no retransmits, no ordering. It's fast and simple, and the app handles loss itself. Used by DNS, video calls, games, and <b>QUIC</b>, which rebuilds TCP-style reliability plus encryption on top of UDP and powers HTTP/3.</p>
+<p>A <b>socket</b> is the programming interface to all this: your code opens one, and the operating system handles the packets.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>TCP</th><th>UDP</th></tr></thead>
+<tbody>
+<tr><td>Connection</td><td>Handshake first</td><td>None</td></tr>
+<tr><td>Delivery</td><td>Guaranteed, in order</td><td>Best effort</td></tr>
+<tr><td>Speed to first byte</td><td>Slower (1 RTT setup)</td><td>Immediate</td></tr>
+<tr><td>Used by</td><td>HTTP/1.1, HTTP/2, SSH, databases, WebSocket</td><td>DNS, WebRTC, games, QUIC/HTTP/3</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 460 360" role="img" aria-label="TCP three-way handshake SYN, SYN-ACK, ACK, then data, then FIN to close">
+<defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="t" x="70" y="22" text-anchor="middle">Client :52100</text><text class="t" x="390" y="22" text-anchor="middle">Server :443</text>
+<line x1="70" y1="34" x2="70" y2="350" stroke="currentColor" stroke-width="2"/><line x1="390" y1="34" x2="390" y2="350" stroke="currentColor" stroke-width="2"/>
+<line class="ln" x1="70" y1="60" x2="386" y2="95" marker-end="url(#a7)" style="stroke:var(--amber);stroke-width:2.5"/><text x="230" y="66" text-anchor="middle">SYN  seq=100</text>
+<line class="ln" x1="390" y1="110" x2="74" y2="145" marker-end="url(#a7)" style="stroke:var(--amber);stroke-width:2.5"/><text x="230" y="116" text-anchor="middle">SYN-ACK  seq=300 ack=101</text>
+<line class="ln" x1="70" y1="160" x2="386" y2="195" marker-end="url(#a7)" style="stroke:var(--amber);stroke-width:2.5"/><text x="230" y="166" text-anchor="middle">ACK  ack=301</text>
+<text class="s" x="10" y="120">1 RTT</text>
+<line class="ln" x1="70" y1="220" x2="386" y2="245" marker-end="url(#a7)"/><text x="230" y="224" text-anchor="middle">data (HTTP request)</text>
+<line class="ln" x1="390" y1="255" x2="74" y2="280" marker-end="url(#a7)"/><text x="230" y="259" text-anchor="middle">data + ACK (response)</text>
+<line class="ln dash" x1="70" y1="305" x2="386" y2="330" marker-end="url(#a7)"/><text x="230" y="309" text-anchor="middle">FIN … ACK (close)</text>
+</svg></div>
+<figcaption>No data moves until the handshake finishes. On a 200 ms link to another continent, that alone costs 200 ms per new connection.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li><code>EADDRINUSE :3000</code>: another process already listens on that port. <code>ECONNREFUSED</code>: nothing listens there (or a firewall sent RST).</li>
+<li>HTTP keep-alive and HTTP/2 reuse one TCP connection for many requests to avoid repeated handshakes.</li>
+<li>WebSockets (chat, live dashboards) are long-lived TCP connections upgraded from HTTP.</li>
+<li>Postgres "too many connections" is about TCP sockets: use a connection pool.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: open ports, talk raw TCP, watch a handshake</h3>
+<ol>
+<li>Which programs on your Mac are listening, and on which ports?
+<pre class="cmd">sudo lsof -iTCP -sTCP:LISTEN -n -P</pre></li>
+<li>Find and stop whatever is hogging port 3000:
+<pre class="cmd">lsof -i :3000          <span class="c"># note the PID</span>
+kill &lt;PID&gt;</pre></li>
+<li>Build a two-way chat with raw TCP. Window 1 listens, window 2 connects; type in either.
+<pre class="cmd">nc -l 9000                 <span class="c"># window 1</span>
+nc localhost 9000          <span class="c"># window 2</span></pre></li>
+<li>Speak HTTP by hand over TCP: type the two lines, then press Enter twice.
+<pre class="cmd">nc example.com 80
+GET / HTTP/1.1
+Host: example.com</pre></li>
+<li>Watch the handshake. Run the capture, then <code>curl -s http://example.com &gt; /dev/null</code> in another window. Look for flags <code>[S]</code>, <code>[S.]</code>, <code>[.]</code>, then <code>[F.]</code> at the end.
+<pre class="cmd">sudo tcpdump -i en0 -n host example.com and port 80</pre></li>
+<li>As a JavaScript developer, write the same server in Node:
+<pre class="cmd"><span class="c">// echo.js — run: node echo.js, then: nc localhost 7000</span>
+const net = require('net');
+net.createServer(sock => {
+  console.log('client', sock.remoteAddress, sock.remotePort);
+  sock.on('data', d => sock.write('you said: ' + d));
+}).listen(7000);</pre></li>
+<li>Check whether a port is open on a server (one of yours):
+<pre class="cmd">nc -vz github.com 443</pre></li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>Why does DNS use UDP for most queries?</summary><p>A query and answer fit in one small packet each. A TCP handshake would triple the time for no benefit; if a UDP reply is lost, the client simply asks again. DNS falls back to TCP for large responses.</p></details>
+<details class="q"><summary>What does "connection reset by peer" mean?</summary><p>The other side sent a TCP RST, abruptly ending the connection, often because the server process crashed, restarted, or a proxy or firewall cut an idle connection.</p></details>
+<label class="done"><input type="checkbox" data-m="7"> I finished Module 7</label>
+</div>
+</section>
+
+<!-- MODULE 8 -->
+<section class="band mod" id="m8" style="--c:var(--amber)">
+<div class="wrap">
+<div class="mhead"><div class="dot">8</div><div><h2>DNS: the Internet's phone book</h2><div class="meta">Amber line · Week 8 · Application layer</div></div></div>
+<p class="why">"It's always DNS" is a real saying among engineers. You will set up domains for every project you ship, and DNS mistakes take sites down for hours because of caching.</p>
+<div class="cols">
+<div>
+<p><b>DNS</b> (Domain Name System) turns names like <code>github.com</code> into IP addresses. It is a distributed, cached, hierarchical database.</p>
+<p>When your browser needs an address it checks, in order: its own cache, the operating system cache, then asks a <b>recursive resolver</b> (your ISP's, or a public one like 1.1.1.1 or 8.8.8.8). If the resolver doesn't have it cached, it walks the tree:</p>
+<ol style="padding-left:20px">
+<li>A <b>root server</b> says: ask the <code>.com</code> servers.</li>
+<li>The <b>TLD server</b> for <code>.com</code> says: ask GitHub's nameservers.</li>
+<li>The <b>authoritative nameserver</b> for <code>github.com</code> gives the actual IP.</li>
+</ol>
+<p>Every answer has a <b>TTL</b> in seconds saying how long it may be cached. That's why a DNS change can take minutes or hours to reach everyone ("propagation" is really caches expiring).</p>
+<h3>Record types you will use</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Type</th><th>Points to</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>A</code> / <code>AAAA</code></td><td>IPv4 / IPv6 address</td><td>Your server's IP</td></tr>
+<tr><td><code>CNAME</code></td><td>Another name</td><td><code>www</code> → <code>myapp.vercel.app</code></td></tr>
+<tr><td><code>MX</code></td><td>Mail servers</td><td>Google Workspace email</td></tr>
+<tr><td><code>TXT</code></td><td>Any text</td><td>Domain verification, SPF, DKIM</td></tr>
+<tr><td><code>NS</code></td><td>Nameservers</td><td>Who is authoritative (Cloudflare, Route 53)</td></tr>
+<tr><td><code>CAA</code></td><td>Allowed certificate issuers</td><td>Only Let's Encrypt may issue</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 480 330" role="img" aria-label="DNS resolution: browser asks resolver, which asks root, then .com TLD, then authoritative server, then returns the IP">
+<defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="0" y="140" width="110" height="54" rx="8"/><text class="t" x="55" y="164" text-anchor="middle">Browser</text><text class="s" x="55" y="182" text-anchor="middle">+ macOS cache</text>
+<rect class="bx" x="160" y="140" width="120" height="54" rx="8"/><text class="t" x="220" y="164" text-anchor="middle">Resolver</text><text class="s" x="220" y="182" text-anchor="middle">1.1.1.1 · cache</text>
+<rect class="bx" x="340" y="20" width="140" height="50" rx="8"/><text x="410" y="50" text-anchor="middle">Root  (.)</text>
+<rect class="bx" x="340" y="142" width="140" height="50" rx="8"/><text x="410" y="172" text-anchor="middle">.com TLD</text>
+<rect class="bx" x="340" y="264" width="140" height="50" rx="8"/><text x="410" y="288" text-anchor="middle">github.com NS</text>
+<line class="ln" x1="110" y1="158" x2="156" y2="158" marker-end="url(#a8)"/><text x="133" y="148" text-anchor="middle">1</text>
+<line class="ln" x1="160" y1="182" x2="114" y2="182" marker-end="url(#a8)" style="stroke:var(--amber);stroke-width:2.5"/><text x="133" y="206" text-anchor="middle">8 · IP</text>
+<line class="ln" x1="280" y1="148" x2="338" y2="56" marker-end="url(#a8)"/><text x="296" y="96">2, 3</text>
+<line class="ln" x1="280" y1="167" x2="336" y2="167" marker-end="url(#a8)"/><text x="308" y="158" text-anchor="middle">4, 5</text>
+<line class="ln" x1="280" y1="186" x2="338" y2="280" marker-end="url(#a8)"/><text x="296" y="248">6, 7</text>
+<text class="s" x="0" y="248">2–7 happen only on a cache miss.</text>
+<text class="s" x="0" y="266">Root and TLD answers are</text><text class="s" x="0" y="284">cached for days.</text>
+</svg></div>
+<figcaption>The resolver does the walking. Your Mac asks once and gets one answer back.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Connecting a custom domain to Vercel, Netlify or GitHub Pages: an <code>A</code> record for the bare domain and a <code>CNAME</code> for <code>www</code>.</li>
+<li>Before a migration, lower the TTL to 300 a day early so the switch spreads in minutes.</li>
+<li>Editing <code>/etc/hosts</code> to point a domain at <code>127.0.0.1</code> for local testing.</li>
+<li><code>&lt;link rel="dns-prefetch"&gt;</code> and <code>preconnect</code> resolve third-party domains early so pages load faster.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: query DNS like an engineer</h3>
+<ol>
+<li>Basic lookups. Note the TTL number in each answer.
+<pre class="cmd">dig github.com
+dig github.com AAAA +short
+dig gmail.com MX +short
+dig www.netflix.com     <span class="c"># follow the CNAME chain</span></pre></li>
+<li>Walk the tree yourself, root to authoritative, exactly as in the diagram:
+<pre class="cmd">dig +trace github.com</pre></li>
+<li>Compare resolvers and see caching: run the same query twice and compare "Query time".
+<pre class="cmd">dig @1.1.1.1 example.org | grep "Query time"
+dig @8.8.8.8 example.org | grep "Query time"</pre></li>
+<li>See which resolvers macOS is using:
+<pre class="cmd">scutil --dns | grep nameserver | sort -u</pre></li>
+<li>Override DNS locally. Add a line, then visit <code>http://mysite.test:8000</code> with the Module 1 server running.
+<pre class="cmd">sudo sh -c 'echo "127.0.0.1 mysite.test" &gt;&gt; /etc/hosts'
+dscacheutil -q host -a name mysite.test</pre>
+Remove the line afterwards with <code>sudo nano /etc/hosts</code>.</li>
+<li>Flush the macOS DNS cache (do this after changing records):
+<pre class="cmd">sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</pre></li>
+<li>In Chrome, open <code>chrome://net-internals/#dns</code> to see and clear the browser's own cache.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>Can you put a CNAME on the bare domain example.com?</summary><p>Not in standard DNS: the root of a zone must hold SOA and NS records, and a CNAME can't coexist with other records. Providers offer workarounds called CNAME flattening or ALIAS/ANAME records.</p></details>
+<details class="q"><summary>You changed an A record an hour ago and some users still hit the old server. Why?</summary><p>Resolvers and browsers cached the old answer for its TTL. If the old TTL was 86400 (one day), some users may see the old IP for up to a day.</p></details>
+<label class="done"><input type="checkbox" data-m="8"> I finished Module 8</label>
+</div>
+</section>
+
+<!-- MODULE 9 -->
+<style>
+.tl{display:grid;gap:6px;margin:14px 0}
+.tl div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.tl s{display:block;height:20px;border-radius:4px;text-decoration:none}
+.tl b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.http{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.http{grid-template-columns:1fr}}
+</style>
+<section class="band mod" id="m9" style="--c:var(--amber)">
+<div class="wrap">
+<div class="mhead"><div class="dot">9</div><div><h2>HTTP: from URL to page</h2><div class="meta">Amber line · Week 9 · The protocol you use every day</div></div></div>
+<p class="why">This is where your daily work lives. Understanding the network underneath HTTP is what lets you make pages fast, debug CORS, and design good APIs.</p>
+<div class="cols">
+<div>
+<p><b>HTTP</b> is a request–response protocol. The client sends a <b>method</b>, a <b>path</b>, <b>headers</b> and maybe a <b>body</b>. The server replies with a <b>status code</b>, headers and a body.</p>
+<div class="http">
+<pre class="cmd" style="margin:0">GET /api/users/7 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer eyJ…
+Cookie: session=abc</pre>
+<pre class="cmd" style="margin:0">HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+Set-Cookie: theme=dark
+
+{"id":7,"name":"Asha"}</pre>
+</div>
+<p style="margin-top:14px"><b>Methods:</b> GET (read), POST (create), PUT/PATCH (update), DELETE, OPTIONS (CORS preflight), HEAD (headers only). <b>Status codes:</b> 2xx success, 3xx redirect (301 permanent, 304 not modified), 4xx client error (401 unauthenticated, 403 forbidden, 404, 429 too many requests), 5xx server error (500, 502 bad gateway, 503 unavailable, 504 gateway timeout).</p>
+<p><b>Versions matter for speed:</b></p>
+<ul class="use">
+<li><b>HTTP/1.1</b>: one request at a time per TCP connection, so browsers open about 6 per domain.</li>
+<li><b>HTTP/2</b>: many requests <b>multiplexed</b> over one TCP connection, with compressed headers. A single lost packet still stalls all streams (head-of-line blocking).</li>
+<li><b>HTTP/3</b>: runs over <b>QUIC</b> on UDP. Each stream recovers independently, the handshake is combined with TLS, and connections survive switching from Wi-Fi to mobile data.</li>
+</ul>
+<p><b>Headers to know:</b> <code>Cache-Control</code>, <code>ETag</code>, <code>Content-Encoding</code> (gzip, br), <code>Access-Control-Allow-Origin</code> (CORS), <code>Set-Cookie</code> with <code>HttpOnly; Secure; SameSite</code>, <code>Strict-Transport-Security</code>, <code>Location</code> on redirects.</p>
+</div>
+<div>
+<h3 style="margin-top:0">What happens when you type a URL</h3>
+<ol style="padding-left:20px;margin-top:0">
+<li>Browser parses the URL and checks its cache (maybe no network at all).</li>
+<li><b>DNS</b> lookup for the hostname (Module 8).</li>
+<li><b>TCP</b> handshake to port 443 (Module 7), or QUIC for HTTP/3.</li>
+<li><b>TLS</b> handshake, certificate check (Module 10).</li>
+<li>HTTP request sent; server processes it; <b>time to first byte</b>.</li>
+<li>HTML streams in; the parser finds CSS, JS, images and fonts and fetches them, reusing connections.</li>
+<li>Render: layout, paint. Then JavaScript fetch() calls repeat steps 2–5 for APIs.</li>
+</ol>
+<p style="font-size:15px;margin-bottom:4px"><b>One request to a server about 100 ms away, cold:</b></p>
+<div class="tl" aria-label="Request timing breakdown">
+<div><span>DNS</span><s style="width:20%;background:var(--red)"></s><b>40 ms</b></div>
+<div><span>TCP connect</span><s style="width:50%;background:var(--blue)"></s><b>100 ms</b></div>
+<div><span>TLS</span><s style="width:50%;background:var(--green)"></s><b>100 ms</b></div>
+<div><span>Wait (TTFB)</span><s style="width:70%;background:var(--amber)"></s><b>140 ms</b></div>
+<div><span>Download</span><s style="width:15%;background:var(--ink)"></s><b>30 ms</b></div>
+</div>
+<p style="font-size:14px;color:var(--mute)">Illustrative figures. Over 75% of the time is round trips, not downloading. You'll measure your own in the lab.</p>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li><b>CORS</b>: the browser blocks reading a response from another origin unless the server sends <code>Access-Control-Allow-Origin</code>. Non-simple requests send an OPTIONS <b>preflight</b> first. It's a browser rule; curl ignores it.</li>
+<li>A 502 or 504 from your app means the proxy (Nginx, Cloudflare, ALB) couldn't get an answer from your server behind it.</li>
+<li>Correct <code>Cache-Control</code> plus hashed file names (<code>app.3f9a1.js</code>) let assets be cached for a year safely.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: take HTTP apart</h3>
+<ol>
+<li>See the full conversation: <code>&gt;</code> lines you send, <code>&lt;</code> lines you receive, plus the TLS and TCP steps (<code>*</code>).
+<pre class="cmd">curl -v https://example.com -o /dev/null</pre></li>
+<li>Headers only, and follow redirects. Count the hops from http to https to www.
+<pre class="cmd">curl -sIL http://github.com | grep -iE "^HTTP|^location"</pre></li>
+<li>Time every phase of a request, like the bars above:
+<pre class="cmd">curl -o /dev/null -s -w 'dns %{time_namelookup}s\nconnect %{time_connect}s\ntls %{time_appconnect}s\nttfb %{time_starttransfer}s\ntotal %{time_total}s\nhttp %{http_version}\n' https://www.wikipedia.org</pre></li>
+<li>Check whether a site offers HTTP/3: look for <code>alt-svc: h3=…</code>.
+<pre class="cmd">curl -sI https://www.cloudflare.com | grep -i alt-svc</pre></li>
+<li>Trigger CORS yourself. Open DevTools Console on any site (say example.com) and run:
+<pre class="cmd">fetch('https://api.github.com/zen').then(r =&gt; r.text()).then(console.log)   <span class="c">// allowed: GitHub sends CORS headers</span>
+fetch('https://www.google.com').then(r =&gt; r.text()).then(console.log)       <span class="c">// blocked by CORS</span></pre></li>
+<li>Read the browser's own timing data in the Console:
+<pre class="cmd">const n = performance.getEntriesByType('navigation')[0];
+console.table({dns: n.domainLookupEnd - n.domainLookupStart, tcp: n.connectEnd - n.connectStart, tls: n.secureConnectionStart ? n.connectEnd - n.secureConnectionStart : 0, ttfb: n.responseStart - n.requestStart, protocol: n.nextHopProtocol});</pre></li>
+<li>In DevTools <b>Network</b>, right-click a column header and enable <b>Protocol</b>. Click any request and open the <b>Timing</b> tab for the same breakdown.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>Your fetch works in curl and Postman but fails in the browser. Most likely cause?</summary><p>CORS. Only browsers enforce it. The API must send <code>Access-Control-Allow-Origin</code> for your origin (and handle the OPTIONS preflight if you send custom headers or JSON with POST).</p></details>
+<details class="q"><summary>What problem does HTTP/3 solve that HTTP/2 can't?</summary><p>TCP head-of-line blocking. With HTTP/2, one lost TCP packet stalls every stream on the connection. QUIC handles loss per stream, so other streams carry on, and it needs fewer round trips to set up.</p></details>
+<label class="done"><input type="checkbox" data-m="9"> I finished Module 9</label>
+</div>
+</section>
+
+<!-- MODULE 10 -->
+<section class="band mod" id="m10" style="--c:var(--green)">
+<div class="wrap">
+<div class="mhead"><div class="dot">10</div><div><h2>TLS, HTTPS and network security</h2><div class="meta">Green line · Week 10 · Keeping traffic private</div></div></div>
+<p class="why">Every site you ship needs HTTPS, and every expired certificate is an outage. Security basics also make you the developer who spots the risky config before it ships.</p>
+<div class="cols">
+<div>
+<p><b>TLS</b> (Transport Layer Security) wraps a TCP connection so it is <b>encrypted</b> (nobody can read it), <b>authenticated</b> (you're talking to the real server) and <b>tamper-proof</b>. HTTPS is simply HTTP inside TLS.</p>
+<p><b>The TLS 1.3 handshake</b> takes one round trip: the client sends supported ciphers and a key share; the server replies with its key share, its <b>certificate</b> and a signature. Both sides derive the same secret keys (Diffie–Hellman key exchange) without ever sending them.</p>
+<p><b>Certificates</b> prove identity. The server's certificate says "this public key belongs to github.com" and is signed by an <b>intermediate CA</b>, which is signed by a <b>root CA</b> that your Mac already trusts (in Keychain). This is the <b>chain of trust</b>. Browsers check the name matches, the dates are valid, and the chain leads to a trusted root. <b>Let's Encrypt</b> issues free certificates, valid for 90 days, renewed automatically.</p>
+<p><b>SNI</b> (Server Name Indication) tells the server which site you want during the handshake, so one IP can host thousands of HTTPS sites. <b>HSTS</b> tells browsers "always use HTTPS for me."</p>
+<h3>Wider security toolkit</h3>
+<ul class="use">
+<li><b>Firewall</b>: allows or blocks traffic by IP, port and protocol. Cloud "security groups" are firewalls.</li>
+<li><b>VPN</b>: an encrypted tunnel that makes your device act as if it's on another network (WireGuard, IPsec, company VPNs).</li>
+<li><b>SSH</b>: encrypted remote shell on port 22, with key-based login. Also does port forwarding (tunnels).</li>
+<li><b>Attacks to recognise</b>: man-in-the-middle on public Wi-Fi, DNS spoofing, DDoS floods, port scanning, and session hijacking through stolen cookies.</li>
+</ul>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 460 330" role="img" aria-label="TLS 1.3 handshake after TCP: ClientHello, ServerHello with certificate, Finished, then encrypted HTTP">
+<defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="t" x="70" y="22" text-anchor="middle">Browser</text><text class="t" x="390" y="22" text-anchor="middle">Server</text>
+<line x1="70" y1="34" x2="70" y2="320" stroke="currentColor" stroke-width="2"/><line x1="390" y1="34" x2="390" y2="320" stroke="currentColor" stroke-width="2"/>
+<line class="ln dash" x1="70" y1="50" x2="386" y2="64" marker-end="url(#a10)"/><text class="s" x="230" y="50" text-anchor="middle">TCP handshake done (1 RTT)</text>
+<line class="ln" x1="70" y1="90" x2="386" y2="120" marker-end="url(#a10)" style="stroke:var(--green);stroke-width:2.5"/><text x="230" y="96" text-anchor="middle">ClientHello · ciphers · key share · SNI</text>
+<line class="ln" x1="390" y1="135" x2="74" y2="165" marker-end="url(#a10)" style="stroke:var(--green);stroke-width:2.5"/><text x="230" y="141" text-anchor="middle">ServerHello · key share · certificate</text>
+<rect x="8" y="178" width="124" height="44" rx="6" fill="none" stroke="var(--green)"/><text class="s" x="70" y="196" text-anchor="middle">checks cert chain</text><text class="s" x="70" y="212" text-anchor="middle">derives keys</text>
+<line class="ln" x1="70" y1="235" x2="386" y2="260" marker-end="url(#a10)" style="stroke:var(--green);stroke-width:2.5"/><text x="230" y="240" text-anchor="middle">Finished + encrypted GET</text>
+<line class="ln" x1="390" y1="275" x2="74" y2="300" marker-end="url(#a10)"/><text x="230" y="282" text-anchor="middle">encrypted response</text>
+</svg></div>
+<figcaption>With TLS 1.3, the request goes out after one extra round trip. Older TLS 1.2 needed two.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>"Your connection is not private" (NET::ERR_CERT_…) means an expired, self-signed or wrong-name certificate.</li>
+<li>Mixed content: an HTTPS page loading <code>http://</code> scripts gets them blocked.</li>
+<li>Secure cookies, HSTS and service workers all require HTTPS (except on localhost).</li>
+<li>Exposing a database port (5432, 27017) to the whole Internet in a security group is one of the most common real breaches.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: inspect certificates and lock things down</h3>
+<ol>
+<li>Open the TLS connection yourself and read the certificate chain (press Ctrl+C to exit):
+<pre class="cmd">openssl s_client -connect github.com:443 -servername github.com &lt;/dev/null | head -20</pre></li>
+<li>Show only who issued it, for which name, and when it expires:
+<pre class="cmd">echo | openssl s_client -connect github.com:443 -servername github.com 2&gt;/dev/null | openssl x509 -noout -subject -issuer -dates</pre></li>
+<li>See TLS version and cipher curl negotiated:
+<pre class="cmd">curl -svo /dev/null https://www.google.com 2&gt;&amp;1 | grep -E "SSL connection|subject:|expire"</pre></li>
+<li>Check HSTS on a site:
+<pre class="cmd">curl -sI https://github.com | grep -i strict-transport</pre></li>
+<li>In the browser, click the lock / tune icon in the address bar → <b>Connection is secure → Certificate is valid</b> and walk the chain to the root. Then open the <b>Keychain Access</b> app → System Roots to see the CAs your Mac trusts.</li>
+<li>Check your Mac's firewall, and turn it on in <b>System Settings → Network → Firewall</b> if it's off:
+<pre class="cmd">/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate</pre></li>
+<li>Scan your <b>own</b> Mac to see what an attacker on your Wi-Fi would see:
+<pre class="cmd">nmap -sV localhost</pre></li>
+<li>Make an SSH key, the way you'll log into servers and GitHub:
+<pre class="cmd">ssh-keygen -t ed25519 -C "you@example.com"
+ssh -T git@github.com      <span class="c"># after adding the .pub key to GitHub</span></pre></li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>On HTTPS, what can someone on the same café Wi-Fi still see?</summary><p>Your IP, the server's IP, timing and sizes, the DNS query (unless you use encrypted DNS), and usually the hostname via SNI. They cannot see the URL path, headers, cookies or content.</p></details>
+<details class="q"><summary>How does the browser know a certificate for github.com wasn't forged?</summary><p>It's signed by an intermediate CA, whose certificate is signed by a root CA already in the operating system's trust store. The browser verifies each signature up the chain, plus the name and the dates.</p></details>
+<label class="done"><input type="checkbox" data-m="10"> I finished Module 10</label>
+</div>
+</section>
+
+<!-- MODULE 11 -->
+<section class="band mod" id="m11" style="--c:var(--green)">
+<div class="wrap">
+<div class="mhead"><div class="dot">11</div><div><h2>Performance, CDNs and load balancers</h2><div class="meta">Green line · Week 11 · Making the web fast</div></div></div>
+<p class="why">For front-end developers this is the big payoff. Core Web Vitals, fast first loads and resilient sites are all network problems at heart.</p>
+<div class="cols">
+<div>
+<p><b>Latency beats bandwidth.</b> Light in fibre travels about 200 km per millisecond, so Mumbai to Virginia (about 13,000 km) costs at least 130 ms round trip, and real paths are longer. A cold HTTPS request needs several round trips (DNS, TCP, TLS, request), so distance multiplies. Doubling bandwidth barely helps; halving round trips helps a lot.</p>
+<p><b>Ways to cut round trips:</b> reuse connections (keep-alive, HTTP/2 and /3), <code>preconnect</code> to critical origins, cache aggressively, bundle less but smarter, serve from closer.</p>
+<p>A <b>CDN</b> (content delivery network such as Cloudflare, Akamai, CloudFront, Fastly) has hundreds of servers called <b>edge PoPs</b> worldwide. Users connect to the nearest one (chosen by DNS or <b>anycast</b>: the same IP announced from many places via BGP). The edge serves cached files instantly and keeps warm connections to your <b>origin</b> for the rest.</p>
+<p>A <b>load balancer</b> spreads traffic over several servers and removes unhealthy ones using <b>health checks</b>. <b>Layer 4</b> balancers route by IP and port (fast, protocol-agnostic). <b>Layer 7</b> balancers read HTTP, so they can route <code>/api</code> to one service and <code>/</code> to another, terminate TLS and add headers. A <b>reverse proxy</b> (Nginx, Caddy, Traefik) does the L7 job in front of your app.</p>
+<p><b>Other terms:</b> <b>jitter</b> (variation in latency, bad for calls), <b>packet loss</b> (forces TCP retransmits), <b>MTU</b> (largest packet, usually 1500 bytes; VPNs shrink it), <b>bufferbloat</b> (lag under load, which macOS <code>networkQuality</code> measures as "responsiveness").</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 500 320" role="img" aria-label="Users in Chennai and London hit nearby CDN edges; cache misses go to a load balancer in front of three app servers at the origin">
+<defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="bx" x="0" y="40" width="110" height="44" rx="8"/><text x="55" y="67" text-anchor="middle">User · Chennai</text>
+<rect class="bx" x="0" y="220" width="110" height="44" rx="8"/><text x="55" y="247" text-anchor="middle">User · London</text>
+<rect class="bx" x="150" y="40" width="110" height="44" rx="8" style="stroke:var(--green)"/><text x="205" y="60" text-anchor="middle">Edge · Chennai</text><text class="s" x="205" y="76" text-anchor="middle">8 ms</text>
+<rect class="bx" x="150" y="220" width="110" height="44" rx="8" style="stroke:var(--green)"/><text x="205" y="240" text-anchor="middle">Edge · London</text><text class="s" x="205" y="256" text-anchor="middle">6 ms</text>
+<rect class="bx" x="300" y="128" width="80" height="54" rx="8"/><text class="t" x="340" y="152" text-anchor="middle">L7 LB</text><text class="s" x="340" y="170" text-anchor="middle">health checks</text>
+<rect class="bx" x="420" y="90" width="80" height="34" rx="6"/><text x="460" y="112" text-anchor="middle">app 1</text>
+<rect class="bx" x="420" y="138" width="80" height="34" rx="6"/><text x="460" y="160" text-anchor="middle">app 2</text>
+<rect class="bx" x="420" y="186" width="80" height="34" rx="6" stroke-dasharray="4 3"/><text x="460" y="208" text-anchor="middle" opacity=".5">app 3 ✕</text>
+<line class="ln" x1="110" y1="62" x2="146" y2="62" marker-end="url(#a11)"/><line class="ln" x1="110" y1="242" x2="146" y2="242" marker-end="url(#a11)"/>
+<line class="ln dash" x1="260" y1="70" x2="300" y2="140" marker-end="url(#a11)"/><line class="ln dash" x1="260" y1="232" x2="300" y2="172" marker-end="url(#a11)"/>
+<text class="s" x="262" y="112">cache miss</text>
+<line class="ln" x1="380" y1="148" x2="416" y2="108" marker-end="url(#a11)"/><line class="ln" x1="380" y1="155" x2="416" y2="155" marker-end="url(#a11)"/>
+<text class="t" x="300" y="300" style="fill:var(--greent)">Origin · Mumbai region</text>
+</svg></div>
+<figcaption>Most requests stop at a nearby edge. Only cache misses travel to the origin, where a load balancer skips the failed server.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>Vercel, Netlify and Cloudflare Pages put your static build on a CDN automatically. Your API often is not, which is why it's the slow part.</li>
+<li><code>&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</code> saves DNS + TCP + TLS for fonts.</li>
+<li>LCP (Largest Contentful Paint) improves when the hero image comes from a CDN with long caching.</li>
+<li>Sticky sessions on a load balancer, or shared session storage like Redis, decide whether users get logged out when traffic shifts servers.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: measure and feel latency</h3>
+<ol>
+<li>Your connection's real quality, including responsiveness under load:
+<pre class="cmd">networkQuality -v</pre></li>
+<li>Find which CDN edge serves you. Cloudflare reports its PoP in <code>colo=</code> (for example BOM is Mumbai, MAA Chennai, DEL Delhi):
+<pre class="cmd">curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E "colo|ip|http"</pre></li>
+<li>Check whether a response came from the CDN cache: look for <code>cf-cache-status</code>, <code>x-cache</code> or <code>age</code> headers.
+<pre class="cmd">curl -sI https://www.cloudflare.com | grep -iE "cf-cache-status|age|server"</pre></li>
+<li>Compare round-trip time to near and far servers (the minimum on each line is the speed-of-light floor plus routing):
+<pre class="cmd">ping -c 5 1.1.1.1
+ping -c 5 www.gov.uk</pre></li>
+<li>In Chrome DevTools → Network, set throttling to <b>Slow 4G</b> and reload your own project. Watch how latency, not size, dominates the waterfall. Then try <b>Disable cache</b>.</li>
+<li>Run a local load balancer: install Caddy (<code>brew install caddy</code>), start two Python servers on ports 8001 and 8002, then:
+<pre class="cmd">caddy reverse-proxy --from :8080 --to localhost:8001 --to localhost:8002</pre>
+Refresh <code>http://localhost:8080</code> and watch both server logs take turns. Stop one and confirm the site still works.</li>
+<li>Measure raw throughput between two of your own machines on the LAN (run <code>iperf3 -s</code> on one, then on the other):
+<pre class="cmd">iperf3 -c &lt;other-machine-IP&gt;</pre></li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>Why does a CDN speed up even uncached, dynamic API requests?</summary><p>The user's TCP and TLS handshakes happen with a nearby edge (short round trips), and the edge reuses an already-open, warm connection to the origin over a well-routed backbone.</p></details>
+<details class="q"><summary>You need to route /api to Node and everything else to static files. L4 or L7?</summary><p>L7. Only a layer-7 balancer or reverse proxy reads the HTTP path.</p></details>
+<label class="done"><input type="checkbox" data-m="11"> I finished Module 11</label>
+</div>
+</section>
+
+<!-- MODULE 12 -->
+<section class="band mod" id="m12" style="--c:var(--green)">
+<div class="wrap">
+<div class="mhead"><div class="dot">12</div><div><h2>Troubleshooting, Docker and cloud networks</h2><div class="meta">Green line · Week 12 · Putting it all together</div></div></div>
+<p class="why">Real engineers don't guess. They work through layers with a method. This module turns everything so far into a repeatable process, and maps it onto the containers and clouds you deploy to.</p>
+<div class="cols">
+<div>
+<h3 style="margin-top:0">The bottom-up method</h3>
+<p>When "it doesn't work", test each layer in order and stop at the first failure. Each step has one command.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Step</th><th>Question</th><th>Command</th></tr></thead>
+<tbody>
+<tr><td>1 Link</td><td>Am I connected, with good signal?</td><td><code>ifconfig en0</code>, Option-click Wi-Fi</td></tr>
+<tr><td>2 Address</td><td>Do I have a valid IP (not 169.254)?</td><td><code>ipconfig getifaddr en0</code></td></tr>
+<tr><td>3 Gateway</td><td>Can I reach my router?</td><td><code>ping $(ipconfig getoption en0 router)</code></td></tr>
+<tr><td>4 Internet</td><td>Can I reach an IP outside?</td><td><code>ping 1.1.1.1</code></td></tr>
+<tr><td>5 DNS</td><td>Do names resolve?</td><td><code>dig example.com +short</code></td></tr>
+<tr><td>6 Route</td><td>Where does the path break or slow?</td><td><code>mtr example.com</code></td></tr>
+<tr><td>7 Port</td><td>Is the service listening and reachable?</td><td><code>nc -vz host 443</code></td></tr>
+<tr><td>8 TLS</td><td>Is the certificate valid?</td><td><code>openssl s_client …</code></td></tr>
+<tr><td>9 App</td><td>What does HTTP say?</td><td><code>curl -v</code>, DevTools</td></tr>
+</tbody></table></div>
+<p>If 4 works but 5 fails, it's DNS. If 7 says "refused", the server isn't listening; "timed out" usually means a firewall is silently dropping.</p>
+<h3>localhost, 0.0.0.0 and Docker</h3>
+<p>A server bound to <code>127.0.0.1</code> accepts connections only from the same machine. Bound to <code>0.0.0.0</code>, it accepts from any interface. Inside a <b>Docker container</b>, <code>localhost</code> means the container itself, not your Mac, so an app listening on 127.0.0.1 inside a container can't be reached even with <code>-p 3000:3000</code>. Bind to 0.0.0.0 inside the container. Containers on the same Docker network reach each other by service name (Docker runs a small DNS server); from a container, your Mac is <code>host.docker.internal</code>.</p>
+<h3>Cloud networking in one paragraph</h3>
+<p>A <b>VPC</b> is your private network in the cloud, with a CIDR like <code>10.0.0.0/16</code>. You split it into <b>subnets</b> per availability zone. <b>Public subnets</b> have a route to an <b>Internet gateway</b>; <b>private subnets</b> reach out only through a <b>NAT gateway</b>. <b>Security groups</b> are per-instance firewalls (stateful); network ACLs are per-subnet (stateless). <b>Route tables</b> decide where traffic goes. Everything you've learned (CIDR, routing, NAT, firewalls, DNS, load balancers) maps one to one.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 480 360" role="img" aria-label="AWS-style VPC: internet gateway into a public subnet with a load balancer and NAT gateway; private subnet with app servers and database">
+<defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="50" width="460" height="300" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/><text class="t" x="24" y="74">VPC 10.0.0.0/16</text>
+<rect class="bx" x="190" y="0" width="100" height="36" rx="8"/><text x="240" y="23" text-anchor="middle">Internet GW</text>
+<rect x="30" y="90" width="420" height="90" rx="10" fill="none" stroke="var(--green)" stroke-width="1.5"/><text x="44" y="110" style="fill:var(--greent)">Public subnet 10.0.1.0/24</text>
+<rect class="bx" x="130" y="120" width="130" height="44" rx="8"/><text x="195" y="147" text-anchor="middle">Load balancer</text>
+<rect class="bx" x="300" y="120" width="130" height="44" rx="8"/><text x="365" y="147" text-anchor="middle">NAT gateway</text>
+<rect x="30" y="200" width="420" height="135" rx="10" fill="none" stroke="var(--blue)" stroke-width="1.5"/><text x="44" y="220" style="fill:var(--bluet)">Private subnet 10.0.2.0/24</text>
+<rect class="bx" x="60" y="236" width="110" height="40" rx="8"/><text x="115" y="261" text-anchor="middle">app 10.0.2.11</text>
+<rect class="bx" x="190" y="236" width="110" height="40" rx="8"/><text x="245" y="261" text-anchor="middle">app 10.0.2.12</text>
+<rect class="bx" x="320" y="236" width="110" height="40" rx="8"/><text x="375" y="261" text-anchor="middle">Postgres :5432</text>
+<text class="s" x="60" y="300">Security group: app allows :3000 only from the LB.</text>
+<text class="s" x="60" y="318">DB allows :5432 only from the app SG.</text>
+<line class="ln" x1="230" y1="36" x2="205" y2="118" marker-end="url(#a12)"/><text class="s" x="140" y="62">HTTPS in</text>
+<line class="ln" x1="185" y1="164" x2="125" y2="234" marker-end="url(#a12)"/><line class="ln" x1="205" y1="164" x2="240" y2="234" marker-end="url(#a12)"/>
+<path class="ln dash" d="M170 250 Q 330 196 362 166" marker-end="url(#a12)"/><text class="s" x="300" y="192">outbound only</text>
+</svg></div>
+<figcaption>A standard web app layout: only the load balancer faces the Internet. Servers and the database sit in a private subnet and go out through NAT.</figcaption>
+</figure>
+<h3>Where you meet this as a developer</h3>
+<ul class="use">
+<li>"Works on my machine, not in Docker": the app binds to 127.0.0.1 inside the container.</li>
+<li>Your Next.js server on EC2 times out: the security group doesn't allow inbound 443, or the instance is in a private subnet with no load balancer.</li>
+<li>Serverless functions in a VPC suddenly can't call external APIs: the private subnet has no NAT gateway.</li>
+</ul>
+</div>
+</div>
+<div class="lab">
+<h3>Lab: break things on purpose, then diagnose</h3>
+<ol>
+<li><b>Break DNS:</b> in System Settings → Network → Wi-Fi → Details → DNS, replace the servers with <code>10.255.255.1</code>. Websites fail. Run the 9-step ladder: step 4 works, step 5 fails. Diagnosis: DNS. Put the original servers back.</li>
+<li><b>Break the port:</b> <code>curl localhost:4000</code> with nothing running → "connection refused" (step 7). Start <code>python3 -m http.server 4000</code> and retry.</li>
+<li><b>Bind addresses:</b> start <code>python3 -m http.server 8000 --bind 127.0.0.1</code>; try to open it from your phone using your Mac's IP: it fails. Restart with <code>--bind 0.0.0.0</code>: it works (allow it if the firewall asks).</li>
+<li><b>Docker networking</b> (if you have Docker Desktop):
+<pre class="cmd">docker network ls
+docker run -d --name web -p 8080:80 nginx
+curl -sI localhost:8080 | head -1
+docker run --rm --network bridge alpine sh -c "apk add -q curl; curl -sI host.docker.internal:8080 | head -1"
+docker network create appnet
+docker run -d --name api --network appnet nginx
+docker run --rm --network appnet alpine ping -c 2 api   <span class="c"># DNS by container name</span></pre></li>
+<li><b>Free cloud practice:</b> in an AWS free-tier account, build the VPC in the diagram by hand: VPC, two subnets, Internet gateway, route tables, one t-series instance, a security group. Then delete it all so you aren't charged.</li>
+</ol>
+</div>
+<h3>Check yourself</h3>
+<details class="q"><summary>ping 1.1.1.1 works, ping google.com fails with "cannot resolve". Which layer?</summary><p>DNS (application layer). The network path is fine; name resolution is broken. Check the resolver with <code>scutil --dns</code> and try <code>dig @1.1.1.1 google.com</code>.</p></details>
+<details class="q"><summary>"Connection timed out" vs "connection refused": what's the difference?</summary><p>Refused: the host answered with a TCP RST, so nothing listens on that port. Timed out: no answer at all, typically a firewall or security group silently dropping packets, or a wrong IP.</p></details>
+<label class="done"><input type="checkbox" data-m="12"> I finished Module 12</label>
+</div>
+</section>
+
+<!-- MODULE 13 -->
+<section class="band mod" id="m13" style="--c:var(--green)">
+<div class="wrap">
+<div class="mhead"><div class="dot">13</div><div><h2>The network engineer track</h2><div class="meta">Green line · Week 13 onward · Beyond developer level</div></div></div>
+<p class="why">Modules 1–12 give you more networking than most developers ever learn. Network engineers go further: they design and run the switches, routers and links themselves. Here's that path, with free labs that need no hardware.</p>
+<div class="cols">
+<div>
+<h3 style="margin-top:0">What to learn next, in order</h3>
+<ol style="padding-left:20px">
+<li><b>Switching in depth:</b> VLANs, 802.1Q trunks, inter-VLAN routing, <b>STP</b> (Spanning Tree, stops loops), link aggregation (LACP).</li>
+<li><b>Routing in depth:</b> static routes, <b>OSPF</b> areas and costs, route summarisation, administrative distance, then <b>BGP</b> basics (AS paths, peering, route policies).</li>
+<li><b>Network services:</b> DHCP relay, NTP, SNMP and syslog for monitoring, first-hop redundancy (HSRP/VRRP).</li>
+<li><b>Security:</b> access control lists, port security, 802.1X, site-to-site IPsec VPNs, firewalls and zones.</li>
+<li><b>Wireless at scale:</b> controllers, roaming, channel planning, WPA3-Enterprise.</li>
+<li><b>Automation:</b> Python with Netmiko or NAPALM, Ansible, REST APIs on network devices, infrastructure as code (Terraform for cloud networks).</li>
+<li><b>IPv6 for real:</b> SLAAC, DHCPv6, dual-stack routing.</li>
+</ol>
+<h3>Practise without hardware</h3>
+<ul class="use">
+<li><b>Cisco Packet Tracer</b>: free simulator through Cisco Networking Academy (netacad.com). Build offices with switches, routers and VLANs. Runs on macOS.</li>
+<li><b>GNS3</b> or <b>Containerlab</b>: run real router operating systems (FRRouting, VyOS, Arista cEOS) as VMs or containers.</li>
+<li><b>Home lab</b>: a Raspberry Pi running Pi-hole (your own DNS server) and WireGuard (your own VPN) teaches more than any book.</li>
+</ul>
+<h3>Certifications that prove it</h3>
+<p><b>CompTIA Network+</b> (vendor-neutral, a good first goal after this course), then <b>Cisco CCNA</b> (the industry standard for network engineers). For cloud: <b>AWS Advanced Networking – Specialty</b> later on.</p>
+</div>
+<div>
+<figure>
+<div class="dg"><svg class="d" viewBox="0 0 480 360" role="img" aria-label="Enterprise network: two ISPs over BGP to edge routers and firewall, core switches running OSPF, access switches with VLANs for staff, guests and cameras">
+<rect class="bx" x="60" y="0" width="110" height="36" rx="8"/><text x="115" y="23" text-anchor="middle">ISP A</text>
+<rect class="bx" x="310" y="0" width="110" height="36" rx="8"/><text x="365" y="23" text-anchor="middle">ISP B</text>
+<rect class="bx" x="60" y="70" width="110" height="40" rx="8"/><text x="115" y="95" text-anchor="middle">Edge router</text>
+<rect class="bx" x="310" y="70" width="110" height="40" rx="8"/><text x="365" y="95" text-anchor="middle">Edge router</text>
+<rect class="bx" x="180" y="140" width="120" height="40" rx="8" style="stroke:var(--red)"/><text x="240" y="165" text-anchor="middle">Firewall pair</text>
+<rect class="bx" x="80" y="210" width="120" height="40" rx="8"/><text x="140" y="235" text-anchor="middle">Core switch</text>
+<rect class="bx" x="280" y="210" width="120" height="40" rx="8"/><text x="340" y="235" text-anchor="middle">Core switch</text>
+<rect class="bx" x="20" y="300" width="130" height="50" rx="8"/><text x="85" y="322" text-anchor="middle">Access · floor 1</text><text class="s" x="85" y="340" text-anchor="middle">VLAN 10 staff</text>
+<rect class="bx" x="175" y="300" width="130" height="50" rx="8"/><text x="240" y="322" text-anchor="middle">Access · floor 2</text><text class="s" x="240" y="340" text-anchor="middle">VLAN 20 guests</text>
+<rect class="bx" x="330" y="300" width="130" height="50" rx="8"/><text x="395" y="322" text-anchor="middle">Access · lobby</text><text class="s" x="395" y="340" text-anchor="middle">VLAN 30 cameras</text>
+<g class="ln"><line x1="115" y1="36" x2="115" y2="70"/><line x1="365" y1="36" x2="365" y2="70"/><line x1="115" y1="110" x2="200" y2="140"/><line x1="365" y1="110" x2="280" y2="140"/><line x1="220" y1="180" x2="160" y2="210"/><line x1="260" y1="180" x2="320" y2="210"/><line x1="200" y1="230" x2="280" y2="230"/><line x1="120" y1="250" x2="85" y2="300"/><line x1="160" y1="250" x2="240" y2="300"/><line x1="320" y1="250" x2="240" y2="300"/><line x1="360" y1="250" x2="395" y2="300"/></g>
+<text class="s" x="190" y="54" text-anchor="middle" style="opacity:1;fill:var(--bluet)">BGP</text><text class="s" x="240" y="222" text-anchor="middle" style="opacity:1;fill:var(--bluet)">OSPF</text><text class="s" x="240" y="290" text-anchor="middle" style="opacity:1;fill:var(--bluet)">802.1Q trunks</text>
+</svg></div>
+<figcaption>A typical company network. Everything here, BGP at the edge, OSPF in the core, VLANs at the access layer, is what a CCNA-level engineer designs and runs.</figcaption>
+</figure>
+<div class="panel">
+<h3>Starter Packet Tracer projects</h3>
+<ol style="padding-left:20px;margin:0">
+<li>Two PCs, one switch: assign IPs by hand, ping.</li>
+<li>Add a router and a second subnet; configure the gateway.</li>
+<li>Three VLANs on one switch with router-on-a-stick.</li>
+<li>Three routers running OSPF; break a link and watch it reroute.</li>
+<li>DHCP server, NAT to an "ISP" router, ACL blocking the guest VLAN from staff.</li>
+</ol>
+</div>
+</div>
+</div>
+<label class="done"><input type="checkbox" data-m="13"> I finished Module 13</label>
+</div>
+</section>
+
+<!-- REMEMBER -->
+<style>
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:16px}
+.ways div{border-top:4px solid var(--ink);padding-top:10px}
+.ways h3{margin:0 0 6px;font-size:18px}
+.ways p{font-size:15.5px;margin:0}
+.spaced{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.spaced span{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.proj{columns:2 18em;column-gap:40px;padding-left:20px}.proj li{margin-bottom:8px;break-inside:avoid}
+</style>
+<section class="band" id="remember" style="border-top:6px solid var(--ink)">
+<div class="wrap">
+<h2>How to remember this for life</h2>
+<p>Reading once gives you a few weeks of memory. These habits make it permanent. They're backed by learning research on retrieval practice and spacing.</p>
+<div class="ways">
+<div><h3>Redraw the big picture</h3><p>Once a week, draw the "open a website" diagram on paper from memory and narrate every arrow. Gaps show you what to revisit.</p></div>
+<div><h3>Space your reviews</h3><p>Review the flashcards below on this rhythm after each module:</p><div class="spaced"><span>Day 1</span><span>Day 3</span><span>Day 7</span><span>Day 21</span><span>Day 60</span></div></div>
+<div><h3>Teach it</h3><p>Write a short blog post or explain one module to a friend each week. If you can't explain it simply, go back to that section.</p></div>
+<div><h3>Capture monthly</h3><p>Once a month, open Wireshark or <code>curl -v</code> on a real problem at work. Seeing real packets keeps the layers alive.</p></div>
+<div><h3>Build things</h3><p>Projects stick far better than notes. Pick from the list below and finish at least four.</p></div>
+<div><h3>Use the words</h3><p>In stand-ups and code reviews, say "that's a DNS TTL issue" or "the SG blocks 5432". Using vocabulary is how it becomes yours.</p></div>
+</div>
+<h3>Projects that lock it in</h3>
+<ol class="proj">
+<li>A TCP chat server in Node with the <code>net</code> module, then a browser version with WebSockets.</li>
+<li>A minimal HTTP server from raw TCP: parse the request line and headers yourself.</li>
+<li>A DNS lookup tool in Node with <code>dgram</code> (UDP) that builds the query packet by hand.</li>
+<li>Deploy a side project on a VPS with your own domain, Nginx or Caddy as reverse proxy, and a free Let's Encrypt certificate.</li>
+<li>A "page speed" CLI that uses curl-style timings to report DNS, TCP, TLS and TTFB for any URL.</li>
+<li>A traceroute visualiser that plots each hop's location on a map.</li>
+<li>Pi-hole on a Raspberry Pi as your home DNS server, plus WireGuard so your phone can use it away from home.</li>
+<li>Docker Compose app with a frontend, an API and Postgres on a custom network; only the frontend exposed.</li>
+</ol>
+</div>
+</section>
+
+<!-- FLASHCARDS -->
+<style>
+.deck{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:center}
+.card{position:relative;min-height:260px;border:3px solid var(--ink);border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;background:var(--bg);user-select:none}
+.card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card .lbl{position:absolute;top:14px;left:18px;font-size:13px;font-weight:700;color:var(--mute)}
+.card .lineb{position:absolute;top:0;right:28px;width:44px;height:10px;border-radius:0 0 6px 6px}
+.card p{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.25;margin:0;max-width:none}
+.card.back p{font-size:18px;font-weight:400;line-height:1.5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.score{font-size:15px;color:var(--mute);margin-top:12px}
+@media(max-width:760px){.deck{grid-template-columns:1fr}}
+</style>
+<section class="band" id="cards" style="background:var(--panel);border-block:1px solid var(--line)">
+<div class="wrap deck">
+<div>
+<div class="card" id="card" tabindex="0" role="button" aria-live="polite" aria-label="Flashcard, press to flip"><span class="lineb" id="cline"></span><span class="lbl" id="clbl">Question</span><p id="ctext"></p></div>
+</div>
+<div>
+<h2>Flashcards</h2>
+<p>Tap the card or press Space to flip. Use the arrow keys to move. Mark cards you knew; the rest come back when you press "Review missed".</p>
+<div class="ctl">
+<button class="btn" id="prev">← Previous</button>
+<button class="btn" id="next">Next →</button>
+<button class="btn pri" id="know">I knew it</button>
+<button class="btn" id="shuf">Shuffle</button>
+<button class="btn" id="miss">Review missed</button>
+</div>
+<div class="score" id="cscore"></div>
+</div>
+</div>
+</section>
+
+<!-- CHEAT SHEET -->
+<section class="band" id="cheat">
+<div class="wrap">
+<h2>macOS networking cheat sheet</h2>
+<p>Every command from the labs in one place, in troubleshooting order.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Goal</th><th>Command</th><th>Module</th></tr></thead>
+<tbody>
+<tr><td>List interfaces and addresses</td><td><code>ifconfig</code> · <code>networksetup -listallhardwareports</code></td><td>1</td></tr>
+<tr><td>Wi-Fi summary</td><td><code>networksetup -getinfo Wi-Fi</code></td><td>1</td></tr>
+<tr><td>Connection quality</td><td><code>networkQuality -v</code></td><td>1, 11</td></tr>
+<tr><td>Packet capture</td><td><code>sudo tcpdump -i en0 -n</code> · Wireshark</td><td>2</td></tr>
+<tr><td>MAC address / ARP table</td><td><code>ifconfig en0 | grep ether</code> · <code>arp -a</code> · <code>ndp -a</code></td><td>3</td></tr>
+<tr><td>Wi-Fi signal, channel</td><td><code>sudo wdutil info</code> · Option-click Wi-Fi icon</td><td>3</td></tr>
+<tr><td>My IP, mask, router</td><td><code>ipconfig getifaddr en0</code> · <code>ipconfig getoption en0 router</code></td><td>4</td></tr>
+<tr><td>My public IP</td><td><code>curl -s https://ifconfig.me</code></td><td>4, 6</td></tr>
+<tr><td>Find devices on my LAN</td><td><code>nmap -sn 192.168.1.0/24</code></td><td>4</td></tr>
+<tr><td>Routing table / route to host</td><td><code>netstat -rn -f inet</code> · <code>route -n get 8.8.8.8</code></td><td>5</td></tr>
+<tr><td>Reachability and path</td><td><code>ping -c 4</code> · <code>traceroute -n</code> · <code>sudo mtr -n</code></td><td>5</td></tr>
+<tr><td>Who owns an IP</td><td><code>whois 1.1.1.1</code></td><td>5</td></tr>
+<tr><td>DHCP lease / renew</td><td><code>ipconfig getpacket en0</code> · <code>sudo ipconfig set en0 DHCP</code></td><td>6</td></tr>
+<tr><td>Listening ports</td><td><code>sudo lsof -iTCP -sTCP:LISTEN -n -P</code></td><td>7</td></tr>
+<tr><td>What uses a port</td><td><code>lsof -i :3000</code></td><td>7</td></tr>
+<tr><td>Test a TCP port</td><td><code>nc -vz host 443</code></td><td>7</td></tr>
+<tr><td>DNS lookup / trace</td><td><code>dig name</code> · <code>dig +trace name</code> · <code>dig @1.1.1.1 name</code></td><td>8</td></tr>
+<tr><td>macOS resolvers / flush cache</td><td><code>scutil --dns</code> · <code>sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code></td><td>8</td></tr>
+<tr><td>HTTP verbose / headers</td><td><code>curl -v URL</code> · <code>curl -sIL URL</code></td><td>9</td></tr>
+<tr><td>Request phase timings</td><td><code>curl -o /dev/null -s -w '%{time_connect} %{time_starttransfer}\n' URL</code></td><td>9</td></tr>
+<tr><td>Certificate details</td><td><code>openssl s_client -connect host:443 -servername host</code></td><td>10</td></tr>
+<tr><td>Firewall state</td><td><code>/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate</code></td><td>10</td></tr>
+<tr><td>Port scan (own machines only)</td><td><code>nmap -sV localhost</code></td><td>10</td></tr>
+<tr><td>Throughput between machines</td><td><code>iperf3 -s</code> / <code>iperf3 -c IP</code></td><td>11</td></tr>
+<tr><td>Docker networks</td><td><code>docker network ls</code> · <code>docker network inspect bridge</code></td><td>12</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<!-- RESOURCES -->
+<style>
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px}
+.books div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.books b{display:block}
+.books span{font-size:15px;color:var(--mute)}
+footer{border-top:6px solid var(--ink);font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="books" style="background:var(--panel);border-top:1px solid var(--line)">
+<div class="wrap">
+<h2>Go deeper: the best resources</h2>
+<p>Use these alongside the modules. Each one is well-known and widely recommended.</p>
+<div class="books">
+<div><b><a href="https://hpbn.co">High Performance Browser Networking</a></b><span>Ilya Grigorik. Free online. The best book for front-end developers: TCP, TLS, HTTP/2, WebSocket, WebRTC. Use with Modules 7–11.</span></div>
+<div><b>Computer Networking: A Top-Down Approach</b><span>Kurose and Ross. The standard university textbook; starts from the application layer, like a developer would.</span></div>
+<div><b><a href="https://www.cloudflare.com/learning/">Cloudflare Learning Center</a></b><span>Short, clear articles on DNS, CDNs, DDoS, TLS and more. Great for quick revision.</span></div>
+<div><b><a href="https://beej.us/guide/bgnet/">Beej's Guide to Network Programming</a></b><span>Free. How sockets really work, in C. Read it after Module 7.</span></div>
+<div><b><a href="https://www.professormesser.com/">Professor Messer</a></b><span>Free video course for CompTIA Network+. Your natural next step after Module 13.</span></div>
+<div><b><a href="https://www.netacad.com/">Cisco Networking Academy</a></b><span>Free Packet Tracer download and introductory networking courses on the path to CCNA.</span></div>
+<div><b><a href="https://jvns.ca/">Julia Evans' zines and blog</a></b><span>Friendly illustrated explanations of DNS, HTTP and debugging tools. Her DNS lookup tools are fun to play with.</span></div>
+<div><b><a href="https://www.wireshark.org/docs/">Wireshark documentation</a></b><span>Display filters and sample captures for every protocol in this course.</span></div>
+</div>
+</div>
+</section>
+<footer class="band"><div class="wrap">Progress and flashcard marks are saved in this browser only. Lab outputs differ by network: your IPs, ISPs and timings will vary from the examples.</div></footer>
+
+<script>
+{
+const KEY='netcourse.v1';
+let st={done:{},known:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){st.done=s.done||{};st.known=s.known||{};}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+
+const stations=[
+['What a network is','red'],['Layers & packets','red'],['Ethernet, Wi-Fi, MAC','red'],
+['IP & subnets','blue'],['Routing','blue'],['NAT & DHCP','blue'],
+['TCP, UDP, ports','amber'],['DNS','amber'],['HTTP','amber'],
+['TLS & security','green'],['Performance & CDNs','green'],['Troubleshooting & cloud','green'],['Engineer track','green']];
+
+const map=document.getElementById('map');
+const shortN=['Network','Layers','Ethernet & Wi-Fi','IP & subnets','Routing','NAT & DHCP','TCP & UDP','DNS','HTTP','TLS','Performance','Troubleshooting','Engineer'];
+const drawMap=()=>{
+  const W=map.clientWidth;if(!W)return;
+  const n=stations.length,narrow=W<560,tight=W<1040;let pts=[];
+  const H=narrow?520:300;map.style.height=H+'px';
+  if(narrow){
+    const top=20,step=(H-40)/(n-1),x=24;
+    pts=stations.map((s,i)=>({x,y:top+i*step,lx:x+24,ly:top+i*step+5,anchor:'start'}));
+  }else{
+    const m=60,y1=H*0.32,y2=H*0.72,r1=7,r2=n-r1,right=W-m-70,dx1=(right-m)/(r1-1),dx2=(right-m)/(r2-1);
+    for(let i=0;i<r1;i++)pts.push({x:m+i*dx1,y:y1,lx:m+i*dx1,ly:y1-24-(tight&&i%2?22:0),anchor:'middle'});
+    for(let j=0;j<r2;j++)pts.push({x:right-j*dx2,y:y2,lx:right-j*dx2,ly:y2+36+(tight&&j%2?22:0),anchor:'middle'});
+  }
+  const col=c=>`var(--${c})`;
+  let segs='';
+  for(let i=0;i<n-1;i++){
+    const a=pts[i],b=pts[i+1];let d=`M${a.x} ${a.y}L${b.x} ${b.y}`;
+    if(!narrow&&i===6){const h=(b.y-a.y)/2;d=`M${a.x} ${a.y}L${a.x+h} ${a.y+h}L${b.x} ${b.y}`;}
+    segs+=`<path d="${d}" fill="none" stroke="${col(stations[i+1][1])}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  const next=stations.findIndex((s,i)=>!st.done[i+1]);
+  const nodes=pts.map((p,i)=>{
+    const done=!!st.done[i+1],c=col(stations[i][1]);
+    const ring=i===next?`<circle class="ring" cx="${p.x}" cy="${p.y}" r="18" fill="none" stroke="${c}" stroke-width="4"/>`:'';
+    const lab=narrow?`${i+1}  ${stations[i][0]}`:(tight?shortN[i]:stations[i][0]);
+    const num=narrow?'':`<text x="${p.x}" y="${p.y+4}" text-anchor="middle" style="font-size:12px;font-weight:800;stroke-width:0;fill:${done?'#fff':'currentColor'}">${i+1}</text>`;
+    return `<a href="#m${i+1}" aria-label="Module ${i+1}: ${stations[i][0]}${done?', finished':''}">${ring}<circle class="st" cx="${p.x}" cy="${p.y}" r="${narrow?10:13}" fill="${done?c:'var(--bg)'}" stroke="currentColor" stroke-width="4"/>${num}<text x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${lab}</text></a>`;
+  }).join('');
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${segs}${nodes}</svg>`;
+};
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(map);
+
+const prog=()=>{
+  const c=Object.keys(st.done).filter(k=>st.done[k]).length;
+  document.getElementById('progtxt').textContent=`${c} of 13 stations`;
+  document.getElementById('progbar').style.width=(c/13*100)+'%';
+  document.querySelector('[role=progressbar]').setAttribute('aria-valuenow',c);
+};
+document.querySelectorAll('.done input').forEach(cb=>{
+  const m=cb.dataset.m;cb.checked=!!st.done[m];
+  cb.addEventListener('change',()=>{st.done[m]=cb.checked;save();prog();drawMap();});
+});
+prog();
+
+document.querySelectorAll('pre.cmd').forEach(p=>{
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',()=>{
+    const txt=[...p.childNodes].filter(n=>n!==b).map(n=>n.nodeType===1&&n.classList.contains('c')?'':n.textContent).join('').replace(/[ \t]+$/gm,'').trim();
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400);};
+    try{navigator.clipboard.writeText(txt).then(ok,()=>{b.textContent='Select & copy';});}catch(e){b.textContent='Select & copy';}
+  });
+  p.appendChild(b);
+});
+
+/* subnet calculator */
+const inp=document.getElementById('cidr'),res=document.getElementById('cres'),bits=document.getElementById('cbits'),err=document.getElementById('cerr');
+const toS=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const kind=ip=>{const a=ip>>>24,b=(ip>>>16)&255;
+  if(a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168))return 'Private (RFC 1918)';
+  if(a===127)return 'Loopback';if(a===169&&b===254)return 'Link-local (DHCP failed)';
+  if(a===100&&b>=64&&b<=127)return 'Carrier-grade NAT';if(a>=224&&a<=239)return 'Multicast';
+  if(a===203&&b===0&&((ip>>>8)&255)===113)return 'Documentation range';return 'Public';};
+const calc=()=>{
+  const m=inp.value.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})$/);
+  if(!m||m.slice(1,5).some(o=>+o>255)||+m[5]>32){err.textContent='Use the form 192.168.1.37/24 (octets 0–255, prefix 0–32).';return;}
+  err.textContent='';
+  const ip=((+m[1]<<24)>>>0)+(+m[2]<<16)+(+m[3]<<8)+(+m[4]),p=+m[5];
+  const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0,net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0;
+  const total=2**(32-p),hosts=p===32?1:p===31?2:total-2;
+  const first=p>=31?net:net+1,last=p>=31?bc:bc-1;
+  const rows=[['Network address',toS(net)+'/'+p],['Subnet mask',toS(mask)],['First host',toS(first)],['Last host',toS(last)],['Broadcast',p>=31?'none':toS(bc)],['Usable hosts',hosts.toLocaleString('en-IN')],['Total addresses',total.toLocaleString('en-IN')],['Type',kind(ip)]];
+  res.innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  let h='';for(let o=0;o<4;o++){h+='<span>';for(let i=0;i<8;i++){const k=o*8+i,bit=(ip>>>(31-k))&1;h+=`<i class="${k<p?'n':'h'}">${bit}</i>`;}h+='</span>';}
+  bits.innerHTML=h;
+};
+inp.addEventListener('input',calc);
+document.querySelectorAll('.presets .btn').forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.v;calc();}));
+calc();
+
+/* flashcards */
+const cards=[
+['What does a router do that a switch does not?','Connects different networks and forwards packets between them by IP address. A switch only forwards frames inside one LAN by MAC address.','red'],
+['Name the 7 OSI layers, top to bottom.','Application, Presentation, Session, Transport, Network, Data link, Physical. "All People Seem To Need Data Processing."','red'],
+['What is encapsulation?','Each layer wraps the data from the layer above in its own header: data → TCP segment → IP packet → Ethernet frame.','red'],
+['What does ARP do?','Finds the MAC address for an IP on the local network, by broadcasting "who has this IP?" and caching the reply.','red'],
+['Bandwidth vs latency?','Bandwidth: how much data per second. Latency: how long one trip takes. Web page speed is usually limited by latency.','red'],
+['How many usable hosts in a /26?','64 addresses minus network and broadcast = 62.','blue'],
+['The three private IPv4 ranges?','10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.','blue'],
+['Your Mac has 169.254.x.x. Meaning?','DHCP failed; the Mac gave itself a link-local address.','blue'],
+['What is the default gateway?','The router your device sends packets to when the destination is outside its own subnet.','blue'],
+['How does a router choose between matching routes?','Longest prefix match: the most specific route wins.','blue'],
+['What is TTL in an IP packet?','A hop counter decremented by each router. At zero the packet is dropped and an ICMP "time exceeded" is returned. traceroute relies on it.','blue'],
+['What is BGP?','The routing protocol between autonomous systems (ISPs, clouds). It decides how traffic crosses the Internet.','blue'],
+['What does NAT do?','Rewrites private source addresses to one public IP and port, keeping a table so replies get back to the right device.','blue'],
+['DHCP steps?','DORA: Discover, Offer, Request, Acknowledge.','blue'],
+['TCP three-way handshake?','SYN → SYN-ACK → ACK. Costs one round trip before data.','amber'],
+['When pick UDP over TCP?','When speed matters more than guaranteed delivery and the app handles loss: DNS, video calls, games, QUIC.','amber'],
+['ECONNREFUSED vs timeout?','Refused: host replied with RST, nothing listening. Timeout: no reply, usually a firewall dropping packets.','amber'],
+['Ports for HTTP, HTTPS, SSH, DNS, Postgres?','80, 443, 22, 53, 5432.','amber'],
+['Steps of a DNS lookup on a cache miss?','Resolver asks a root server → TLD server (.com) → the domain\'s authoritative nameserver → returns the IP.','amber'],
+['A vs CNAME record?','A maps a name to an IPv4 address. CNAME maps a name to another name.','amber'],
+['Why do DNS changes take time to spread?','Resolvers and browsers cache answers for the record\'s TTL.','amber'],
+['What does HTTP/2 add over HTTP/1.1?','Many requests multiplexed over one connection, plus header compression.','amber'],
+['What does HTTP/3 run on?','QUIC over UDP: per-stream loss recovery, faster setup, survives network changes.','amber'],
+['What is CORS?','A browser rule: a page may read a cross-origin response only if the server allows it via Access-Control-Allow-Origin.','amber'],
+['Three things TLS provides?','Encryption, authentication of the server (certificates), integrity (tamper detection).','green'],
+['What is the chain of trust?','Server cert signed by an intermediate CA, signed by a root CA your OS already trusts.','green'],
+['What is SNI?','The hostname sent in the TLS ClientHello so one IP can serve certificates for many sites.','green'],
+['How does a CDN make sites faster?','Serves content from an edge server near the user and keeps warm connections to the origin, cutting round-trip time.','green'],
+['L4 vs L7 load balancer?','L4 routes by IP and port. L7 reads HTTP: paths, headers, cookies, and can terminate TLS.','green'],
+['127.0.0.1 vs 0.0.0.0 when a server listens?','127.0.0.1: only local connections. 0.0.0.0: all interfaces, so other devices and Docker port mappings can reach it.','green'],
+['Public vs private subnet in a VPC?','Public has a route to an Internet gateway. Private goes out only through a NAT gateway and can\'t be reached from outside.','green'],
+['Security group vs network ACL?','Security group: stateful firewall per instance. NACL: stateless rules per subnet.','green']];
+let order=cards.map((c,i)=>i),pos=0,back=false;
+const card=document.getElementById('card'),ctext=document.getElementById('ctext'),clbl=document.getElementById('clbl'),cline=document.getElementById('cline'),cscore=document.getElementById('cscore');
+const show=()=>{
+  if(!order.length){order=cards.map((c,i)=>i);}
+  const c=cards[order[pos]];
+  ctext.textContent=back?c[1]:c[0];
+  clbl.textContent=(back?'Answer':'Question')+` · ${pos+1} of ${order.length}`+(st.known[order[pos]]?' · known':'');
+  card.classList.toggle('back',back);cline.style.background=`var(--${c[2]})`;
+  const k=Object.keys(st.known).filter(x=>st.known[x]).length;
+  cscore.textContent=`You've marked ${k} of ${cards.length} cards as known.`;
+};
+const go=d=>{pos=(pos+d+order.length)%order.length;back=false;show();};
+card.addEventListener('click',()=>{back=!back;show();});
+card.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();back=!back;show();}else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);});
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('know').addEventListener('click',()=>{st.known[order[pos]]=true;save();go(1);});
+document.getElementById('shuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}pos=0;back=false;show();});
+document.getElementById('miss').addEventListener('click',()=>{const m=cards.map((c,i)=>i).filter(i=>!st.known[i]);order=m.length?m:cards.map((c,i)=>i);pos=0;back=false;show();});
+show();
+}
+</script>
+</body>
+</html>
